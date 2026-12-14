@@ -313,7 +313,7 @@ export default function SiteHeader() {
 
         <div
           aria-hidden={!mobileNavOpen}
-          className={`nav-mobile-drawer pointer-events-auto mt-2.5 overflow-hidden rounded-3xl border border-white/75 bg-white/95 shadow-[0_24px_60px_rgba(28,52,92,0.22)] backdrop-blur-2xl md:hidden ${
+          className={`nav-mobile-panel mt-2.5 overflow-hidden rounded-3xl border border-white/75 bg-white/95 shadow-[0_24px_60px_rgba(28,52,92,0.22)] backdrop-blur-2xl md:hidden ${
             mobileNavOpen ? "is-open" : ""
           }`}
         >
