@@ -1,0 +1,20 @@
+.globe {
+  width: 100%;
+  max-width: 490px;
+  justify-self: center;
+  filter: drop-shadow(0 22px 18px #16437b30);
+}
+.satellite { filter: drop-shadow(0 5px 6px #09326025); }
+@media (prefers-reduced-motion: no-preference) {
+  .signal { animation: travel 3s linear infinite; }
+  .ping { transform-origin: 249px 153px; animation: ripple 2.4s ease-out infinite; }
+  .satellite { animation: hoverIcon 5s ease-in-out infinite; }
+  .globe > g:nth-last-child(2) .satellite { animation-delay: -2s; }
+  .globe > g:last-child .satellite { animation-delay: -3.5s; }
+}
+@keyframes hoverIcon { 50% { transform: translateY(-9px); } }
+@keyframes travel { to { stroke-dashoffset: -109; } }
+@keyframes ripple {
+  from { transform: scale(.6); }
+  to { transform: scale(1.8); opacity: 0; }
+}

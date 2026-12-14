@@ -1,0 +1,364 @@
+[
+  {
+    "title": "InsTranz",
+    "slug": "instranz",
+    "image": "InsTranz",
+    "group": "AI",
+    "category": "Luxury logistics",
+    "description": "AI routing for international freight shipments.",
+    "overview": "InsTranz is a premium logistics and supply chain ecosystem designed for global leaders who require unmatched speed, security, and precision. It features a dedicated aviation network, AI-powered maritime navigation, and fully automated, carbon-neutral fulfillment centers. The platform handles high-stakes verticals like bio-pharmaceuticals and luxury automotive with white-glove care, utilizing virtual telemetry twins and quantum-grade security for 24/7 hyper-monitoring.",
+    "features": [
+      "Supersonic Air Cargo: Dedicated aviation corridors ensuring landing-to-transit times under 45 minutes.",
+      "AI Ocean Navigation: Predictive AI analyzing currents and port density to optimize maritime vectors.",
+      "Robotic Fulfillment: Climate-controlled automated vaults using cleanroom-grade swarm robotics.",
+      "Quantum Telemetry: 24/7 monitoring of vibrations, light penetration, and atmospheric changes.",
+      "Cryogenic Care: Specialized cold-chain logistics for sensitive goods with ±0.1°C thermal variance.",
+      "Self-Stabilizing Containers: Active stabilizer arrays to protect delicate luxury goods during transit."
+    ],
+    "tech": [
+      "Logistics Tech",
+      "AI",
+      "Robotics",
+      "IoT",
+      "Aerospace",
+      "Cold-Chain"
+    ],
+    "cardSummary": "InsTranz helps logistics teams plan air and sea routes for sensitive shipments. While goods are in transit, sensors track temperature and vibration to help teams protect delicate cargo.",
+    "overviewDetail": "For a temperature-sensitive shipment, the route is only one part of the journey. InsTranz tracks conditions inside the container as goods move between storage and transit. Teams can check temperature, vibration and light exposure alongside the route to see where delicate cargo needs attention.",
+    "website": "https://ins-tranz.vercel.app/"
+  },
+  {
+    "title": "VRlogic",
+    "slug": "vrlogic",
+    "image": "VRlogic",
+    "group": "Platforms",
+    "category": "Enterprise VR",
+    "description": "A virtual control room for monitoring operations across locations.",
+    "overview": "VRlogic is a cutting-edge enterprise platform designed to bridge the gap between human imagination and complex global operations. By architecting immersive realities, VRlogic provides a 'command interface' that renders real-time data into a high-fidelity VR environment. The platform leverages neural engineering and spatial computing to allow users to interact with their global physical locations via a unified hub. With a focus on sub-millisecond latency and quantum-encrypted security, it offers a futuristic approach to decision-making and predictive analytics.",
+    "features": [
+      "Neural Interface: Immersive VR experiences responding to bio-signals for peak performance.",
+      "Spatial Computing Grid: Unified command hub for real-time global location mapping.",
+      "Biometric Security: Zero-trust, quantum-encrypted protocols for critical operational data.",
+      "AI Analytics Engine: High-speed, AI-driven insights for instant anomaly mitigation.",
+      "Reality Stack Integration: Seamless blend of AR overlays and full VR immersion.",
+      "Predictive AI Models: Advanced foresight tools to optimize strategic decision-making."
+    ],
+    "tech": [
+      "VR/AR",
+      "Spatial Computing",
+      "Neural Engineering",
+      "AI Analytics",
+      "Quantum Encryption",
+      "Three.js"
+    ],
+    "cardSummary": "VRlogic brings global operations into a virtual control room. Teams can explore live data in 3D and use predictive analytics to spot potential problems across sites.",
+    "overviewDetail": "A team monitoring several sites can use the virtual workspace to see where an unusual reading originated. Spatial views give the reading a location, while predictive models help operators decide which changes need a closer look.",
+    "website": "https://v-rlogic.vercel.app/"
+  },
+  {
+    "title": "NexusAI",
+    "slug": "nexusai",
+    "image": "NexusAI",
+    "group": "AI",
+    "category": "Enterprise automation",
+    "description": "A platform for deploying teams of AI agents.",
+    "overview": "NexusAI is a cutting-edge AI orchestration platform engineered for high-performance enterprise operations. Leveraging a 'Neural Core' architecture, it delivers autonomous agent swarms that evolve through deep learning and self-optimizing phases. Designed for scale and security, NexusAI features foundation models with 200B+ parameters, SOC 2 Type II certification, and AES-256 data isolation, enabling businesses to automate complex workflows with military-grade precision.",
+    "features": [
+      "Multi-Agent Swarms: Specialized agents working in parallel to solve complex enterprise workflows.",
+      "Contextual Memory: Advanced core allowing agents to retain past interactions for intelligent decisions.",
+      "Neural Execution: High-speed processing with sub-2ms response times and 12 TFLOPS of power.",
+      "Military-Grade Security: AES-256 encryption and SOC 2 Type II certified data pipelines.",
+      "Auto-Healing Core: Self-optimizing system ensuring 99.99% uptime and automatic failover.",
+      "Rapid Integration: API-first architecture for seamless sync with existing systems in minutes."
+    ],
+    "tech": [
+      "Autonomous Agents",
+      "LLM",
+      "Multi-Agent Systems",
+      "Neural Networks",
+      "Enterprise Automation",
+      "Deep Learning"
+    ],
+    "cardSummary": "NexusAI lets businesses deploy groups of AI agents that work together on complex tasks. Shared memory helps the agents keep track of earlier decisions as work moves between them.",
+    "overviewDetail": "A task can pass through several agents before it is complete. Contextual memory carries earlier decisions into the next step, so each agent has the information it needs to continue. Recovery tools help the system resume work if one part of the process fails.",
+    "website": "https://nexus-ai-iota-ashy.vercel.app/"
+  },
+  {
+    "title": "Obvis AI Medical Intelligence",
+    "slug": "obvis-ai-medical-intelligence",
+    "image": "Obvis-–-AI-Medical-Intelligence",
+    "group": "AI",
+    "category": "Healthcare",
+    "description": "Tools for interpreting clinical data with AI.",
+    "overview": "Obvis is an advanced AI-driven medical intelligence platform designed to transform complex healthcare data into actionable insights. It features advanced analytics and an intelligent medical decision support system that streamlines clinical workflows and enhances patient data analysis. Engineered for uncompromising security, it ensures health records are protected with enterprise-grade encryption.",
+    "features": [
+      "Advanced Analytics: Transforming healthcare data into actionable clinical insights.",
+      "Medical Decision Support: Intelligent system for precise clinical guidance.",
+      "Clinical Workflow Streamlining: Optimizing data analysis for medical professionals.",
+      "Data Sovereignty: AES-256 encryption for sovereign-level health record security.",
+      "Anomaly Identification: Extracts biomarkers and identifies clinical anomalies."
+    ],
+    "tech": [
+      "Next.js",
+      "Python",
+      "AI",
+      "Healthcare",
+      "Decision Support"
+    ],
+    "cardSummary": "Obvis helps clinical teams make sense of complex healthcare data. It highlights unusual patterns for review and brings decision support into the tools clinicians use every day.",
+    "overviewDetail": "Consider a clinician reviewing a large set of records. The platform highlights unusual patterns so the clinician can focus on the relevant data and assess it in context. These findings support professional judgment, and the clinical team retains responsibility for decisions.",
+    "website": "https://obvis-yyes.vercel.app/"
+  },
+  {
+    "title": "Passion & Profit",
+    "slug": "passion-profit",
+    "image": "passion-profit",
+    "group": "Platforms",
+    "category": "Business consulting",
+    "description": "A consulting portal for freelancers and small companies.",
+    "overview": "Passion & Profit is a professional B2B consulting platform tailored for freelancers and small businesses. It features sophisticated lead generation funnels, coaching programs, and automated marketing systems designed to drive digital growth. The platform integrates seamlessly with existing workflows to provide entrepreneurs with the tools they need to scale their creative and professional ventures.",
+    "features": [
+      "Lead Generation Funnels: Automated systems to capture and nurture business leads.",
+      "Coaching Programs: Structured mentorship and professional development tools.",
+      "Automated Marketing: Integrated systems for seamless email and social media marketing.",
+      "Freelancer Toolkit: Tailored resources for independent creative professionals.",
+      "Scalable Infrastructure: Built to grow alongside your consulting business."
+    ],
+    "tech": [
+      "Consulting",
+      "Marketing Automation",
+      "B2B",
+      "Next.js",
+      "Lead Gen"
+    ],
+    "cardSummary": "Passion & Profit brings business coaching and marketing tools together for freelancers and small businesses. Users can attract potential clients and automate follow-up messages while they work through coaching programs.",
+    "overviewDetail": "For a freelancer, the journey starts when a prospective client expresses interest. Email and social campaigns help maintain that conversation, while coaching materials and practical resources give the freelancer a way to refine their offer and plan the next follow-up."
+  },
+  {
+    "title": "Adresta",
+    "slug": "adresta",
+    "image": "adresta",
+    "group": "Platforms",
+    "category": "Watch authentication",
+    "description": "Blockchain records for verifying luxury watches.",
+    "overview": "Adresta is a Swiss-based tech company and ETH Zurich spinoff that provides a comprehensive SaaS solution designed for luxury watch brands to redefine the ownership experience. By creating \"digital twins\" for physical timepieces, Adresta enables brands to track products from manufacturing through the secondary market. Utilizing blockchain technology and NFTs, it creates unforgeable digital identities that store service history, repairs, and valuations, protecting against counterfeiting while empowering owners with a digital safe for their collections. The company has partnered with Swisscom Blockchain for electronic seal technology and received support from Microsoft for security enhancements in the watch industry.",
+    "features": [
+      "Digital Twins: Creation of tamper-proof blockchain certificates (NFTs) that serve as a watch's 'digital CV'.",
+      "Modular SaaS Components: Specialized modules for Digital Certification, After-Sales, and Brand Communication.",
+      "Embedded Insurance: Integrated digital insurance process allowing owners to secure coverage in under 90 seconds.",
+      "Owner Ecosystem: Mobile-first applications (iOS/Android/Web) for collection management and brand engagement.",
+      "Direct Brand Communication: Targeted engagement tools via push notifications and dedicated brand pages.",
+      "Authenticity Verification: Secure provenance tracking that ensures trust in both primary and secondary markets.",
+      "Founder Leadership: Led by ETH Zurich alumna Leonie Flückiger, recognized in blockchain and watch industry circles.",
+      "Strategic Partnerships: Collaboration with Swisscom Blockchain for electronic seal technology and security support from Microsoft.",
+      "Media Recognition: Featured in IT Magazine, WatchPro, Computerworld, FinTech News, MoneyToday, and other prominent publications."
+    ],
+    "tech": [
+      "Blockchain",
+      "SaaS",
+      "Luxury",
+      "NFT",
+      "Watchmaking",
+      "Fintech",
+      "Swiss Made",
+      "ETH Zurich Spinoff"
+    ],
+    "cardSummary": "Adresta gives each luxury watch a digital record that owners can use to verify authenticity. They can also explore insurance options and contact the watchmaker directly.",
+    "overviewDetail": "An owner can use the digital record to check a watch’s authenticity, manage a collection and arrange insurance from a phone. The same record gives the owner and the watchmaker a shared reference when they communicate about a specific piece.",
+    "website": "https://adresta.ch"
+  },
+  {
+    "title": "GreenLight Consulting",
+    "slug": "greenlight-consulting",
+    "image": "greenlight",
+    "group": "AI",
+    "category": "Agentic automation",
+    "description": "Connecting AI agents with people and existing software.",
+    "overview": "GreenLight Consulting is a pioneer in 'Agentic Orchestration,' moving beyond simple RPA to create autonomous ecosystems where AI agents think, act, and adapt within complex workflows. Their platform bridges the gap between isolated automation and enterprise-scale results by coordinating systems, intelligent agents, and human-in-the-loop decision-making. Utilizing AI-assisted discovery tools like Mimica and specialized Intelligent Document Processing (IDP), they have delivered transformative ROI, including reducing cycle times from 55 hours to 10 hours in client implementations. The company follows a hybrid delivery model with North American strategic advisory paired with global technical execution centers, helping organizations transition from fragmented pilots to robust, cloud-managed automation programs.",
+    "features": [
+      "Agentic Orchestration: Centralized coordination of AI agents, people, and software systems.",
+      "AI-Assisted Discovery: Background process mining to identify high-impact automation targets without disruption.",
+      "Intelligent Document Processing: Advanced AI frameworks for automating document-heavy financial and insurance tasks.",
+      "Hybrid Delivery Model: North American strategic advisory paired with global technical execution centers.",
+      "Enterprise Scaling: Transitioning organizations from fragmented pilots to robust, cloud-managed automation programs.",
+      "Proven ROI: Quantifiable performance gains, including reducing cycle times from 55 hours to 10 hours in client implementations.",
+      "Strategic Partnerships: Alliance with Microsoft, UiPath, Automation Anywhere, Senso, and Mimica for best-in-class automation solutions.",
+      "Client Success: Proven track record with Lake Michigan Credit Union and other financial institutions achieving 15% throughput increase alongside labor reduction.",
+      "Services Framework: Comprehensive Advise, Assess, and Deliver methodology ensuring end-to-end automation success."
+    ],
+    "tech": [
+      "Agentic AI",
+      "UiPath",
+      "Orchestration",
+      "IDP",
+      "RPA",
+      "Automation Cloud",
+      "Strategic Partnerships",
+      "Hybrid Delivery"
+    ],
+    "cardSummary": "GreenLight helps businesses find repetitive work and automate it across existing systems. Its platform combines document processing with AI agents that coordinate tasks alongside employees.",
+    "overviewDetail": "Document processing is one example of how the platform fits into existing operations. In finance and insurance workflows, agents can extract information from paperwork and pass it to the systems staff already use. Human specialists can then focus on the cases that require judgment."
+  },
+  {
+    "title": "AlgoTrader",
+    "slug": "algotrader",
+    "image": "algotrader",
+    "group": "Design",
+    "category": "Graphic design",
+    "description": "A book cover about automated trading.",
+    "overview": "AlgoTrader is a professional book cover design for a comprehensive guide on algorithmic trading. The design captures the essence of modern financial technology with a sleek, data-driven aesthetic. Featuring bold typography, geometric patterns, and a sophisticated color palette, the cover represents the intersection of finance, technology, and trading automation. It is perfectly crafted for a technical book targeting traders, developers, and financial professionals interested in automated trading systems.",
+    "features": [
+      "Data-Driven Aesthetic: Visual elements that represent market trends and algorithmic precision.",
+      "Sophisticated Typography: Bold, modern typefaces that convey authority and technical expertise.",
+      "Geometric Patterning: Precise shapes that symbolize the structured nature of automated trading.",
+      "Premium Color Palette: A professional color scheme designed for high-end technical publications.",
+      "Visual Metaphor: Artistically bridging the gap between abstract code and financial markets.",
+      "Print-Ready Quality: Optimized for physical book jackets with high-resolution detail."
+    ],
+    "tech": [
+      "Adobe Illustrator",
+      "Adobe Photoshop",
+      "Book Cover Design",
+      "Fintech",
+      "Graphic Design",
+      "Typography"
+    ],
+    "cardSummary": "This book cover translates the patterns of algorithmic trading into a geometric design. Carefully spaced typography keeps the title easy to read against the detailed artwork.",
+    "overviewDetail": "The cover has to work at two distances. At a glance, the title and strong contrast identify the book. Up close, the repeated geometric forms echo the rules and patterns behind an algorithmic trading strategy, giving the artwork a direct connection to the subject."
+  },
+  {
+    "title": "ExImport Hub",
+    "slug": "eximport-hub",
+    "image": "eximporthub",
+    "group": "Design",
+    "category": "Brand identity",
+    "description": "A visual identity for a UK medical logistics business.",
+    "overview": "ExImport Hub is a professional logo design for a UK-based international import/export company. The brand specializes in handling medical supplies and related goods, managing worldwide business operations from their United Kingdom headquarters. The logo design reflects trust, professionalism, and global connectivity - essential qualities for a company managing critical medical supply chains across international borders. The design embodies reliability, efficiency, and the seamless movement of goods across continents.",
+    "features": [
+      "Global Connectivity: Visual metaphors representing international trade and seamless logistics.",
+      "Professional Credibility: A clean, corporate aesthetic that instills trust in medical supply chains.",
+      "Symbolic Reliability: Design elements that emphasize efficiency and the safe movement of critical goods.",
+      "Brand Consistency: Scalable logo design optimized for both digital platforms and physical shipping containers.",
+      "Strategic Color Palette: A professional scheme that balances the healthcare sector with the logistics industry.",
+      "Global Recognition: A versatile mark designed to be recognizable across diverse international markets."
+    ],
+    "tech": [
+      "Adobe Illustrator",
+      "Logo Design",
+      "Branding",
+      "Logistics",
+      "Healthcare",
+      "UK Enterprise"
+    ],
+    "cardSummary": "ExImport Hub needed a recognizable identity for its international medical supply business. The logo uses a connected symbol and a consistent color palette to reflect the routes linking suppliers and buyers.",
+    "overviewDetail": "The mark had to work on a shipping container as well as on a small digital screen. A consistent silhouette and restrained color palette keep it recognizable across both settings. The connected forms reference the journey of medical supplies from supplier to destination."
+  },
+  {
+    "title": "Cretronix",
+    "slug": "cretronix",
+    "image": "cretronix",
+    "group": "Design",
+    "category": "Logo design",
+    "description": "A new mark for a software company.",
+    "overview": "Cretronix is a modern logo design for a computer software company. The design embodies the essence of technology and innovation with a sleek, professional aesthetic perfect for the digital age. The logo represents the company's focus on cutting-edge software solutions, combining clean lines with a contemporary visual identity. It is ideal for a tech brand that values precision, reliability, and forward-thinking design in the competitive software industry.",
+    "features": [
+      "Modern Tech Aesthetic: A sleek visual identity that resonates with the software industry.",
+      "Clean Line Art: Minimalist design elements that ensure clarity and high-end professional feel.",
+      "Digital-First Design: Optimized for software interfaces, app icons, and digital branding.",
+      "Symbolic Precision: Geometric elements that reflect the accuracy and reliability of code.",
+      "Scalable Vector Graphics: High-resolution design suitable for everything from favicons to billboards.",
+      "Innovative Identity: A forward-thinking visual mark that represents technical leadership."
+    ],
+    "tech": [
+      "Adobe Illustrator",
+      "Logo Design",
+      "Software Branding",
+      "Tech",
+      "Minimalism",
+      "UI/UX"
+    ],
+    "cardSummary": "Cretronix needed a software brand that would stay recognizable at different sizes. Clean lines and a scalable vector mark keep the logo sharp on small screens and large displays.",
+    "overviewDetail": "At app-icon size, fine details can disappear. The design uses a small set of geometric shapes and clear spaces between strokes to preserve the outline. Vector artwork lets the same mark scale from a software interface to a large presentation graphic."
+  },
+  {
+    "title": "Wagtails",
+    "slug": "wagtails",
+    "image": "wagtails",
+    "group": "Platforms",
+    "category": "Pet services",
+    "description": "A site for trainer-led pet care in Essex.",
+    "overview": "Wagtails is a premium pet care provider that offers a professional, trainer-led ecosystem for dog owners. The platform specializes in providing an enriched lifestyle for dogs through 'fear-free' day care, puppy socialization, and secure countryside dog parks. Unlike traditional pet services, Wagtails is staffed by qualified professional trainers who customize each dog's experience based on their specific developmental needs and temperament.",
+    "features": [
+      "Trainer-Led Day Care: 5-star licensed socialization and enrichment supervised by qualified professionals.",
+      "Secure Dog Parks: Private countryside field hire with 6ft fencing and double-gated entry systems.",
+      "Digital Booking Engine: Integrated online system for managing park hires, day care slots, and training sessions.",
+      "Puppy Development: Structured socialization programs designed to build confidence in young dogs.",
+      "Professional Training: Expert-led modules for recall, lead work, and basic obedience.",
+      "Fear-Free Environment: Purpose-built facilities designed to ensure a stress-free experience for all pets."
+    ],
+    "tech": [
+      "Pet Care",
+      "Booking System",
+      "UI/UX",
+      "Trainer-Led",
+      "Enrichment"
+    ],
+    "cardSummary": "Wagtails helps dog owners in Essex find trainer-led care and book visits online. Families can explore puppy programs, day care and secure dog parks in one place.",
+    "overviewDetail": "A dog owner can compare trainer-led day care, private park hire and puppy sessions before booking online. The site explains the purpose of each option, helping owners choose between time to exercise independently and structured activities that build confidence around other dogs.",
+    "website": "https://www.wagtails.co.uk/"
+  },
+  {
+    "title": "Punjabi Touch",
+    "slug": "punjabi-touch",
+    "image": "punjabitouch",
+    "group": "Design",
+    "category": "Print design",
+    "description": "An Indian restaurant menu informed by traditional motifs.",
+    "overview": "Punjabi Touch Booklet is a beautifully crafted restaurant menu design for Punjabi Touch Indian Restaurant. This print design project showcases traditional Indian culinary aesthetics combined with modern layout principles. The booklet features an elegant design that reflects the authentic flavors and rich heritage of Indian cuisine, with careful attention to typography, color palette, and visual hierarchy to enhance the dining experience for every guest.",
+    "features": [
+      "Traditional Indian Aesthetics: Visual elements that reflect the rich cultural heritage of Punjabi cuisine.",
+      "Modern Layout Principles: Clean and intuitive organization for enhanced readability.",
+      "Custom Typography: Carefully selected typefaces to complement the restaurant's brand identity.",
+      "Color Palette Optimization: Warm, inviting tones that stimulate appetite and reflect authentic flavors.",
+      "Visual Hierarchy: Strategic placement of dishes and pricing to guide the customer's dining choice.",
+      "Print-Ready Design: High-resolution output optimized for premium physical booklet production."
+    ],
+    "tech": [
+      "Adobe Illustrator",
+      "Adobe Photoshop",
+      "Print Design",
+      "Branding",
+      "Typography",
+      "Visual Arts"
+    ],
+    "cardSummary": "This printed menu pairs traditional Indian design elements with a clear layout. Custom lettering and distinct section headings help diners browse the menu and quickly find dishes.",
+    "overviewDetail": "The layout gives diners two ways to read the menu. Prominent section headings make it easy to find a category, while consistent spacing makes nearby dishes easy to compare. Warm colors and traditional details carry the restaurant’s identity through the booklet."
+  },
+  {
+    "title": "Swiss Beauty Salon",
+    "slug": "swiss-beauty-salon",
+    "image": "swiss",
+    "group": "Design",
+    "category": "Brand identity",
+    "description": "A salon logo for a beauty and wellness brand.",
+    "overview": "Swiss Beauty Salon is an elegant logo design for a premium beauty and wellness center. The design embodies Swiss precision and quality combined with luxury beauty aesthetics. The logo reflects sophistication, elegance, and the high standards associated with Swiss beauty services. It is perfectly crafted for a salon that offers premium treatments including hair care, skincare, spa services, and beauty treatments in a luxurious, relaxing environment.",
+    "features": [
+      "Luxury Aesthetics: A sophisticated visual identity that reflects high-end beauty standards.",
+      "Swiss Precision: Design elements that convey the quality and reliability associated with Swiss services.",
+      "Elegant Typography: Graceful and modern typefaces that resonate with a premium female clientele.",
+      "Minimalist Sophistication: A clean, balanced logo that works across both digital and print media.",
+      "Symbolic Wellness: Visual components that evoke a sense of relaxation and holistic beauty.",
+      "Premium Brand Identity: A versatile mark designed for high-end spa and salon environments."
+    ],
+    "tech": [
+      "Adobe Illustrator",
+      "Logo Design",
+      "Beauty Branding",
+      "Wellness",
+      "Luxury",
+      "Elegance"
+    ],
+    "cardSummary": "Swiss Beauty Salon wanted a logo that captured the calm of its wellness services. Fine lettering and a simple symbol give the brand a quiet, refined look.",
+    "overviewDetail": "The lettering sets the tone for the identity. Generous spacing gives each character room, and the simple symbol balances the wordmark. Together they keep the salon recognizable across printed materials, social profiles and smaller digital placements."
+  }
+]

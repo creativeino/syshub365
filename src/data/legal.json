@@ -1,0 +1,50 @@
+{
+  "privacy": {
+    "title": "Privacy Policy",
+    "intro": "Your trust is everything. Here is how we handle your data in plain, simple language.",
+    "updated": "April 2026",
+    "action": "Get in Touch",
+    "sections": [
+      {
+        "heading": "What We Collect",
+        "text": "We only ask for what we need to help you. This includes your name, email, and project details when you get in touch with us to start a conversation."
+      },
+      {
+        "heading": "Keeping It Safe",
+        "text": "Your data is protected. We use standard security measures to make sure your personal and project information stays private and safe from unauthorized access."
+      },
+      {
+        "heading": "No Selling Data",
+        "text": "We use your info only to serve you better, like sending project updates. We never sell, lease, or rent your data to anyone else. Period."
+      },
+      {
+        "heading": "Have concerns?",
+        "text": "If you have any questions about how your information is handled, we are happy to talk about it."
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "intro": "We believe in transparency. Here is how we work with you in simple, easy-to-understand terms.",
+    "updated": "April 2026",
+    "action": "Get in Touch",
+    "sections": [
+      {
+        "heading": "How We Work",
+        "text": "When you hire us, we agree to deliver custom software, design, or AI solutions. Everything is planned out in a project agreement so we are both on the same page from day one."
+      },
+      {
+        "heading": "Your Ownership",
+        "text": "Once the project is finished and paid for, you own everything: the source code, the design files, and all final deliverables. It is 100% yours."
+      },
+      {
+        "heading": "Reliability",
+        "text": "We pride ourselves on doing great work. If any issues come up, we follow standard industry guidelines to resolve them quickly and fairly based on our contract."
+      },
+      {
+        "heading": "Have questions?",
+        "text": "Need a formal contract or have specific questions about our process? We're here to talk."
+      }
+    ]
+  }
+}

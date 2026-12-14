@@ -1,0 +1,12 @@
+.float, .note { filter: drop-shadow(0 7px 8px #001e4340); }
+@media (prefers-reduced-motion: no-preference) {
+  .float { animation: lift 5s ease-in-out infinite; }
+  .note { animation: lift 5s ease-in-out -2.5s infinite; }
+  .signal { animation: send 3s linear infinite; }
+  .ring { animation: spin 16s linear infinite; transform-origin: 0 0; }
+  .signature { stroke-dasharray: 100; animation: sign 6s ease-in-out infinite; }
+}
+@keyframes lift { 50% { transform: translateY(-7px); } }
+@keyframes send { to { stroke-dashoffset: -134; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes sign { 0%, 15% { stroke-dashoffset: 100; } 50%, 100% { stroke-dashoffset: 0; } }

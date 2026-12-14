@@ -1,0 +1,62 @@
+[
+  {
+    "category": "Web Systems",
+    "date": "26 Apr 2026",
+    "read": "8 min read",
+    "title": "Architecting the Future: Building High-Availability Web Systems",
+    "excerpt": "Discover the core principles of designing enterprise web platforms that scale seamlessly.",
+    "image": "/blog/high-availability-web.jpg",
+    "href": "/blog/architecting-the-future-building-high-availability-web-systems",
+    "slug": "architecting-the-future-building-high-availability-web-systems"
+  },
+  {
+    "category": "AI Integration",
+    "date": "24 Apr 2026",
+    "read": "6 min read",
+    "title": "The Generative Enterprise: How AI is Reshaping Workflows",
+    "excerpt": "Embedding intelligent automation and generative AI into your existing business operations.",
+    "image": "/blog/generative-enterprise.jpg",
+    "href": "/blog/the-generative-enterprise-how-ai-is-reshaping-workflows",
+    "slug": "the-generative-enterprise-how-ai-is-reshaping-workflows"
+  },
+  {
+    "category": "UI/UX Design",
+    "date": "22 Apr 2026",
+    "read": "5 min read",
+    "title": "The Science of Engagement: UI/UX Principles for Modern Apps",
+    "excerpt": "How beautiful, intuitive interfaces maximize user engagement and drive higher conversion rates.",
+    "image": "/blog/ui-ux-engagement.jpg",
+    "href": "/blog/the-science-of-engagement-ui-ux-principles-for-modern-apps",
+    "slug": "the-science-of-engagement-ui-ux-principles-for-modern-apps"
+  },
+  {
+    "category": "Cloud & DevOps",
+    "date": "20 Apr 2026",
+    "read": "7 min read",
+    "title": "Scaling Globally: Best Practices in Cloud CI/CD",
+    "excerpt": "Ensuring secure, highly-available infrastructure setup with full CI/CD automation.",
+    "image": "/blog/cloud-cicd.jpg",
+    "href": "/blog/scaling-globally-best-practices-in-cloud-ci-cd",
+    "slug": "scaling-globally-best-practices-in-cloud-ci-cd"
+  },
+  {
+    "category": "Cybersecurity",
+    "date": "18 Apr 2026",
+    "read": "6 min read",
+    "title": "Zero Trust Architecture: Protecting Digital Assets",
+    "excerpt": "Implementing enterprise-grade security defenses to protect against modern cyber threats.",
+    "image": "/blog/zero-trust.jpg",
+    "href": "/blog/zero-trust-architecture-protecting-digital-assets",
+    "slug": "zero-trust-architecture-protecting-digital-assets"
+  },
+  {
+    "category": "MVP Development",
+    "date": "15 Apr 2026",
+    "read": "5 min read",
+    "title": "Speed to Market: How MVP Sprints Accelerate Launches",
+    "excerpt": "Rapid prototyping and agile development to get your core product deployed in record time.",
+    "image": "/blog/mvp-sprint.jpg",
+    "href": "/blog/speed-to-market-how-mvp-sprints-accelerate-launches",
+    "slug": "speed-to-market-how-mvp-sprints-accelerate-launches"
+  }
+]
