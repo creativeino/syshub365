@@ -300,7 +300,7 @@ export default function Home() {
       category: "AI & Healthcare",
       metric: "HIPAA-Ready AI",
       desc: "AI-powered medical intelligence platform transforming healthcare data into actionable insights.",
-      image: "/projects/Obvis-–-AI-Medical-Intelligence.webp",
+      image: "/projects/Obvis-AI-Medical-Intelligence.webp",
       challenge: "Clinicians were buried in unstructured records and needed compliant summarization at the point of care.",
       solution: "A HIPAA-compliant pipeline that extracts, de-identifies, and summarises patient history into a single clinical brief.",
       deliverables: ["Clinical Summariser", "De-identification Layer", "Clinician Portal"],
