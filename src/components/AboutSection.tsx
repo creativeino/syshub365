@@ -1,13 +1,17 @@
+import Image from "next/image";
+
 export default function AboutSection({ animate = false }: { animate?: boolean }) {
   return (
     <section id="about" className={animate ? "reveal py-16" : "py-16"}>
       <div className="grid items-center gap-10 lg:grid-cols-12">
         <div className="group relative lg:col-span-5">
-          <div className="overflow-hidden rounded-3xl">
-            <img
+          <div className="relative h-[420px] overflow-hidden rounded-3xl">
+            <Image
               src="/about-team.jpg"
               alt="SYSHUB365 Engineering Team"
-              className="h-[420px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              fill
+              sizes="(max-width: 1024px) 100vw, 480px"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
             />
           </div>
           <div className="glass-surface float-card absolute left-4 top-4 flex items-center gap-2.5 rounded-2xl px-4 py-3 transition-transform duration-300 hover:scale-105">
