@@ -1,5 +1,6 @@
 import Link from "next/link";
 import PageHeading from "@/components/PageHeading";
+import NotFoundArt from "./NotFoundArt";
 
 export default function NotFound() {
   return (
@@ -14,7 +15,7 @@ export default function NotFound() {
         className="pointer-events-none absolute -right-24 bottom-16 h-[28rem] w-[28rem] rounded-full bg-[#020c21]/10 blur-3xl"
       />
 
-      <main className="relative z-10 mx-auto flex min-h-[calc(100vh-6rem)] max-w-7xl items-center px-4 pb-20 pt-32 sm:px-6 lg:px-10">
+      <main className="relative z-10 mx-auto flex min-h-[calc(100vh-6rem)] max-w-7xl items-center px-4 pb-20 pt-28 sm:px-6 sm:pt-32 lg:px-10">
         <section className="service-intro w-full items-center">
           <div>
             <p className="service-kicker">Error 404 • Route not found</p>
@@ -61,75 +62,7 @@ export default function NotFound() {
             </div>
           </div>
 
-          {/* 404 Interactive-style Glassmorphic Illustration */}
-          <div className="service-art" aria-hidden="true">
-            <span className="service-art-ring" />
-            <span className="service-art-ring service-art-ring--2" />
-
-            <div className="service-art-card flex flex-col items-center justify-center gap-3 p-6">
-              <div className="flex items-center gap-2 rounded-full border border-[#1595d3]/25 bg-[#1595d3]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#1595d3]">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-[#1595d3]" />
-                Signal Lost
-              </div>
-
-              <svg
-                viewBox="0 0 240 130"
-                fill="none"
-                className="w-full max-w-[230px] drop-shadow-[0_12px_24px_rgba(21,149,211,0.18)]"
-              >
-                {/* Broken connection / orbit */}
-                <path
-                  d="M28 96C52 44 102 22 154 32"
-                  stroke="#1595d3"
-                  strokeOpacity="0.3"
-                  strokeWidth="2"
-                  strokeDasharray="5 5"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M178 44C198 58 210 78 214 98"
-                  stroke="#020c21"
-                  strokeOpacity="0.2"
-                  strokeWidth="2"
-                  strokeDasharray="4 5"
-                  strokeLinecap="round"
-                />
-
-                {/* 404 Stylized Digits */}
-                <text
-                  x="120"
-                  y="84"
-                  textAnchor="middle"
-                  fill="url(#grad404)"
-                  fontSize="64"
-                  fontWeight="800"
-                  letterSpacing="-3"
-                  fontFamily="var(--font-sora), sans-serif"
-                >
-                  404
-                </text>
-
-                {/* Floating nodes */}
-                <circle cx="38" cy="40" r="6" fill="#1595d3" fillOpacity="0.22" />
-                <circle cx="38" cy="40" r="2.5" fill="#1595d3" />
-                <circle cx="204" cy="34" r="8" fill="#020c21" fillOpacity="0.08" />
-                <circle cx="204" cy="34" r="3" fill="#020c21" />
-
-                <defs>
-                  <linearGradient id="grad404" x1="30" y1="20" x2="210" y2="100" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#020c21" />
-                    <stop offset="55%" stopColor="#1595d3" />
-                    <stop offset="100%" stopColor="#0ea5e9" />
-                  </linearGradient>
-                </defs>
-              </svg>
-
-              <div className="flex w-full items-center justify-between rounded-xl border border-[#020c21]/10 bg-[#f4f8fc]/90 px-3 py-2 text-[11px] font-medium text-[#4d5b77]">
-                <span>status: 404_NOT_FOUND</span>
-                <span className="font-semibold text-[#1595d3]">syshub365</span>
-              </div>
-            </div>
-          </div>
+          <NotFoundArt />
         </section>
       </main>
     </div>
