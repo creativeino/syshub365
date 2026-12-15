@@ -14,6 +14,7 @@ export default function InquiryForm() {
       const fields = new FormData(event.currentTarget);
       const body = encodeURIComponent([
         String(fields.get("message")).trim(), "",
+        "Service: " + fields.get("service"),
         "Timeline: " + fields.get("timeline"),
         "Name: " + fields.get("name"),
         "Email: " + fields.get("email"),
@@ -40,6 +41,14 @@ export default function InquiryForm() {
         <label>Phone number<input name="phone" type="tel" autoComplete="tel" required pattern="(?=(?:[^0-9]*[0-9]){7,})[+0-9 \(\)\-]{7,24}" placeholder="+92 300 0000000" /></label>
       </div>
       <label>Email address<input name="email" type="email" autoComplete="email" required placeholder="ali@example.com" /></label>
+      <fieldset>
+        <legend>Project type</legend>
+        <div className={styles.times}>
+          {["Web App", "AI Integration", "Mobile App", "ERP / CRM", "Other"].map(option => (
+            <label key={option}><input type="radio" name="service" value={option} defaultChecked={option === "Web App"} /><span>{option}</span></label>
+          ))}
+        </div>
+      </fieldset>
       <fieldset>
         <legend>Target timeline</legend>
         <div className={styles.times}>

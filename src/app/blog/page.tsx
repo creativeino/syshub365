@@ -5,7 +5,7 @@ import ServiceArt from "../services/ServiceArt";
 import posts from "@/data/blogPosts.json";
 import Articles from "./Articles";
 
-export const metadata = { title: "Engineering Blog | SysHub365" };
+export const metadata = { title: "Engineering Blog" };
 
 export default function Blog() {
   return (

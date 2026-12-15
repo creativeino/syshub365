@@ -1,6 +1,6 @@
 import LegalPage from "@/components/LegalPage";
 
-export const metadata = { title: "Privacy Policy | SysHub365" };
+export const metadata = { title: "Privacy Policy" };
 
 export default function Page() {
   return <LegalPage route="privacy" />;

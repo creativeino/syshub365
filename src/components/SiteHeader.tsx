@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const serviceLinks = [
@@ -31,6 +32,7 @@ const primaryNav = [
 const mobileNav = [...primaryNav, { label: "Contact Us", href: "/contact" }];
 
 export default function SiteHeader() {
+  const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
 
@@ -83,6 +85,14 @@ export default function SiteHeader() {
     bar.style.setProperty("--nav-mx", `${e.clientX - rect.left}px`);
     bar.style.setProperty("--nav-my", `${e.clientY - rect.top}px`);
   };
+
+  useEffect(() => {
+    const idx = primaryNav.findIndex((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+    navActiveRef.current = idx;
+    if (!navHoverRef.current) syncNavPill();
+    setMobileNavOpen(false);
+    setMobileServicesOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const header = headerRef.current;

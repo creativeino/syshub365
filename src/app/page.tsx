@@ -132,10 +132,15 @@ export default function Home() {
                 </Link>
               </div>
 
-              <div className="hero-anim delay-5 mt-10 flex flex-wrap items-center gap-8 border-t border-[#0f182f]/10 pt-6">
+              <div className="hero-anim delay-5 mt-10 flex flex-wrap items-center gap-6 border-t border-[#0f182f]/10 pt-6 sm:gap-8">
                 <div>
                   <p className="text-2xl font-light text-[#020c21]">8+ years</p>
                   <p className="text-xs text-[#4d5b77]">of experience</p>
+                </div>
+                <div className="h-8 w-px bg-[#0f182f]/15" />
+                <div>
+                  <p className="text-2xl font-light text-[#020c21]">150+</p>
+                  <p className="text-xs text-[#4d5b77]">projects shipped</p>
                 </div>
                 <div className="h-8 w-px bg-[#0f182f]/15" />
                 <div>

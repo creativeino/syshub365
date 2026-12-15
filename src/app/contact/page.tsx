@@ -2,7 +2,7 @@ import BackLink from "@/components/BackLink";
 import PageHeading from "@/components/PageHeading";
 import ContactSection from "@/components/ContactSection";
 
-export const metadata = { title: "Contact SysHub365 | Karachi, Pakistan" };
+export const metadata = { title: "Contact — Karachi, Pakistan" };
 
 export default function ContactPage() {
   return (

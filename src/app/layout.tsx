@@ -8,9 +8,38 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "SYSHUB365 — Software Development Company in Karachi, Pakistan",
+  title: {
+    default: "SYSHUB365 — Software Development Company in Karachi, Pakistan",
+    template: "%s | SYSHUB365",
+  },
   description:
     "SYSHUB365 is a software development company in Karachi, Pakistan building high-performance web apps, AI solutions, mobile apps, and enterprise software.",
+  keywords: [
+    "SYSHUB365",
+    "software development company Karachi",
+    "web application development",
+    "AI integration",
+    "mobile app development",
+    "ERP CRM solutions",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    siteName: "SYSHUB365",
+    title: "SYSHUB365 — Software Development Company in Karachi, Pakistan",
+    description:
+      "Scalable web applications, AI integrations, mobile apps, and enterprise digital platforms engineered for growth.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SYSHUB365 — Software Development Company in Karachi, Pakistan",
+    description:
+      "Scalable web applications, AI integrations, mobile apps, and enterprise digital platforms engineered for growth.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({

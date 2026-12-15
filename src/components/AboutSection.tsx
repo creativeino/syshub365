@@ -53,7 +53,7 @@ export default function AboutSection({ animate = false }: { animate?: boolean })
                 desc: "We combine automated tests with manual checks before each release.",
               },
               {
-                title: "Delivery planning",
+                title: "Delivery Planning",
                 desc: "We plan work in short sprints and flag risks to the schedule early.",
               },
             ].map((item, idx) => (
@@ -62,6 +62,9 @@ export default function AboutSection({ animate = false }: { animate?: boolean })
                 style={{ transitionDelay: `${idx * 90}ms` }}
                 className={`glass-surface ${animate ? "reveal" : ""} rounded-3xl p-5 transition-all duration-500 hover:-translate-y-1.5 hover:border-white/70 hover:shadow-xl`}
               >
+                <span className="mb-2 inline-block text-[11px] font-bold tracking-widest text-[#1595d3]">
+                  0{idx + 1}
+                </span>
                 <h3 className="mb-1.5 text-base font-semibold text-[#020c21]">{item.title}</h3>
                 <p className="text-sm leading-relaxed text-[#4d5b77]">{item.desc}</p>
               </div>
