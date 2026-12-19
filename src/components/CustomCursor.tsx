@@ -18,6 +18,7 @@ interface Spark {
   born: number;
   dur: number;
   size: number;
+  hue: string;
 }
 
 interface Shockwave {
@@ -31,12 +32,13 @@ const INTERACTIVE_SELECTOR = 'a, button, [role="button"], summary, label[for]';
 const TEXT_SELECTOR =
   'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select, [contenteditable="true"]';
 const VIEW_SELECTOR = '[data-cursor="view"], a[href^="/projects/"], a[href^="/blog/"]';
+const SPARK_COLORS = ["#f0f9ff", "#7dd3fc", "#38bdf8", "#06b6d4", "#818cf8", "#a78bfa"];
 
 /**
- * Zero-lag SYSHUB365 custom cursor:
- * - Direct pointer-locked geometric arrow (0ms hardware feel, no drop-shadow repaints)
- * - Smart HUD brackets that magnetically wrap the exact bounding box of hovered buttons/links
- * - Auto-sleeping batched Canvas 2D comet ribbon + click shockwave & shard sparks
+ * Zero-lag SYSHUB365 cursor with live flowing gradients:
+ * - Aerodynamic precision arrow filled with a continuously flowing aurora cyan/sky/indigo/navy gradient
+ * - Magnetic HUD brackets with flowing gradient borders that wrap exact button/link bounds
+ * - Auto-sleeping batched Canvas 2D shifting-gradient comet ribbon + click shockwave & shard sparks
  */
 export default function CustomCursor() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -63,7 +65,7 @@ export default function CustomCursor() {
     let width = window.innerWidth;
     let height = window.innerHeight;
 
-    // Keep canvas at 1x CSS pixels: soft glowing ribbon looks identical with 4x fewer pixels per frame
+    // 1x CSS pixels: identical soft glow with 4x fewer pixels per frame
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
@@ -94,8 +96,8 @@ export default function CustomCursor() {
     const trail: TrailPoint[] = [];
     const sparks: Spark[] = [];
     const waves: Shockwave[] = [];
-    const MAX_TRAIL = 16;
-    const TRAIL_MS = 220;
+    const MAX_TRAIL = 18;
+    const TRAIL_MS = 240;
 
     const ensureLoop = () => {
       if (running) return;
@@ -112,8 +114,8 @@ export default function CustomCursor() {
       badge.dataset.mode = next;
 
       if (next !== "link") {
-        targetHudW = 30;
-        targetHudH = 30;
+        targetHudW = 32;
+        targetHudH = 32;
       }
       ensureLoop();
     };
@@ -158,14 +160,14 @@ export default function CustomCursor() {
 
       const dx = targetX - lastX;
       lastX = targetX;
-      targetAngle = Math.max(-14, Math.min(14, dx * 0.4));
+      targetAngle = Math.max(-14, Math.min(14, dx * 0.42));
 
-      // Instant 0ms hardware-synced pointer update (no lag!)
+      // Instant 0ms hardware-synced arrow transform
       pointer.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) rotate(${angle.toFixed(1)}deg)`;
 
       if (mode !== "text") {
         const prev = trail[trail.length - 1];
-        if (!prev || Math.hypot(targetX - prev.x, targetY - prev.y) > 2.5) {
+        if (!prev || Math.hypot(targetX - prev.x, targetY - prev.y) > 2.4) {
           trail.push({ x: targetX, y: targetY, t: now });
           if (trail.length > MAX_TRAIL) trail.shift();
         }
@@ -188,19 +190,20 @@ export default function CustomCursor() {
 
       if (mode !== "text") {
         const now = performance.now();
-        waves.push({ x: e.clientX, y: e.clientY, born: now, dur: 420 });
-        const count = 8;
+        waves.push({ x: e.clientX, y: e.clientY, born: now, dur: 440 });
+        const count = 9;
         for (let i = 0; i < count; i++) {
-          const a = (Math.PI * 2 * i) / count + (i % 2) * 0.18;
-          const speed = 130 + (i % 3) * 55;
+          const a = (Math.PI * 2 * i) / count + (i % 2) * 0.16;
+          const speed = 135 + (i % 3) * 58;
           sparks.push({
             x: e.clientX,
             y: e.clientY,
             vx: Math.cos(a) * speed,
             vy: Math.sin(a) * speed,
             born: now,
-            dur: 340 + (i % 2) * 90,
-            size: 2 + (i % 2) * 1.2,
+            dur: 360 + (i % 2) * 90,
+            size: 2.1 + (i % 2) * 1.1,
+            hue: SPARK_COLORS[i % SPARK_COLORS.length],
           });
         }
         ensureLoop();
@@ -223,7 +226,7 @@ export default function CustomCursor() {
     };
 
     const tick = (now: number) => {
-      // 1. Update kinetic arrow tilt smoothly only when tilting
+      // 1. Kinetic arrow tilt decay
       angle += (targetAngle - angle) * 0.25;
       targetAngle *= 0.8;
       if (Math.abs(angle) > 0.15 && hasEntered) {
@@ -233,25 +236,24 @@ export default function CustomCursor() {
         pointer.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
       }
 
-      // 2. Magnetically wrap hovered button/link bounding box with HUD brackets
+      // 2. Magnetic HUD bounding-box lock
       let desiredX = targetX;
       let desiredY = targetY;
 
       if (mode === "link" && lockedEl && lockedEl.isConnected) {
         const rect = lockedEl.getBoundingClientRect();
-        // Skip full-width / massive wrappers so brackets stay crisp and tight
         if (rect.width <= 360 && rect.height <= 140 && rect.width > 12 && rect.height > 12) {
           desiredX = rect.left + rect.width / 2;
           desiredY = rect.top + rect.height / 2;
-          targetHudW = rect.width + 12;
-          targetHudH = rect.height + 10;
+          targetHudW = rect.width + 14;
+          targetHudH = rect.height + 12;
         } else {
-          targetHudW = 44;
-          targetHudH = 44;
+          targetHudW = 46;
+          targetHudH = 46;
         }
       }
 
-      const lerpPos = mode === "link" ? 0.24 : 0.22;
+      const lerpPos = mode === "link" ? 0.25 : 0.22;
       hudX += (desiredX - hudX) * lerpPos;
       hudY += (desiredY - hudY) * lerpPos;
       hudW += (targetHudW - hudW) * 0.24;
@@ -265,16 +267,14 @@ export default function CustomCursor() {
       badgeY += (targetY - badgeY) * 0.22;
       badge.style.transform = `translate3d(${badgeX.toFixed(1)}px, ${badgeY.toFixed(1)}px, 0) translate(-50%, -50%)`;
 
-      // 3. Draw batched Canvas 2D effects (1 clearRect + minimal draw calls)
+      // 3. Batched Canvas 2D shifting-gradient comet ribbon + click effects
       ctx.clearRect(0, 0, width, height);
 
-      // Prune expired trail points
       while (trail.length > 0 && now - trail[0].t > TRAIL_MS) {
         trail.shift();
       }
 
       if (trail.length > 1 && mode !== "text") {
-        // Outer luminous cyan ribbon (single batched path)
         ctx.beginPath();
         ctx.moveTo(trail[0].x, trail[0].y);
         for (let i = 1; i < trail.length; i++) {
@@ -282,29 +282,39 @@ export default function CustomCursor() {
           const curr = trail[i];
           ctx.quadraticCurveTo(prev.x, prev.y, (prev.x + curr.x) * 0.5, (prev.y + curr.y) * 0.5);
         }
+
         const tip = trail[trail.length - 1];
         const tail = trail[0];
+        const wave = now * 0.0055;
+        const s1 = 0.25 + 0.14 * Math.sin(wave);
+        const s2 = 0.54 + 0.14 * Math.cos(wave * 1.15);
+        const s3 = 0.8 + 0.08 * Math.sin(wave * 1.4 + 1.2);
+
+        // Outer flowing liquid-aurora ribbon (cyan -> cobalt -> violet -> sky -> ice)
         const grad = ctx.createLinearGradient(tail.x, tail.y, tip.x, tip.y);
-        grad.addColorStop(0, "rgba(21, 149, 211, 0)");
-        grad.addColorStop(0.65, "rgba(21, 149, 211, 0.34)");
-        grad.addColorStop(1, "rgba(125, 211, 252, 0.72)");
+        grad.addColorStop(0, "rgba(6, 182, 212, 0)");
+        grad.addColorStop(s1, "rgba(167, 139, 250, 0.34)");
+        grad.addColorStop(s2, "rgba(99, 102, 241, 0.52)");
+        grad.addColorStop(s3, "rgba(6, 182, 212, 0.72)");
+        grad.addColorStop(1, "rgba(224, 242, 254, 0.92)");
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         ctx.strokeStyle = grad;
-        ctx.lineWidth = mode === "link" ? 7 : 5.5;
+        ctx.lineWidth = mode === "link" ? 8.5 : 6.5;
         ctx.stroke();
 
-        // Crisp inner white-sky filament core
+        // Inner shimmering filament core
         const coreGrad = ctx.createLinearGradient(tail.x, tail.y, tip.x, tip.y);
         coreGrad.addColorStop(0, "rgba(224, 242, 254, 0)");
-        coreGrad.addColorStop(0.7, "rgba(125, 211, 252, 0.35)");
-        coreGrad.addColorStop(1, "rgba(255, 255, 255, 0.92)");
+        coreGrad.addColorStop(s1, "rgba(196, 181, 253, 0.35)");
+        coreGrad.addColorStop(s2, "rgba(125, 211, 252, 0.72)");
+        coreGrad.addColorStop(1, "rgba(255, 255, 255, 0.98)");
         ctx.strokeStyle = coreGrad;
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 2;
         ctx.stroke();
       }
 
-      // Click shockwaves
+      // Click dual-ring rotating gradient shockwaves
       for (let i = waves.length - 1; i >= 0; i--) {
         const w = waves[i];
         const p = (now - w.born) / w.dur;
@@ -313,14 +323,33 @@ export default function CustomCursor() {
           continue;
         }
         const ease = 1 - Math.pow(1 - p, 3);
+        const r = 8 + ease * 40;
+        const spin = now * 0.012;
+        const gx = Math.cos(spin) * r;
+        const gy = Math.sin(spin) * r;
+        const wGrad = ctx.createLinearGradient(w.x - gx, w.y - gy, w.x + gx, w.y + gy);
+        wGrad.addColorStop(0, `rgba(224, 242, 254, ${(0.9 * (1 - p)).toFixed(3)})`);
+        wGrad.addColorStop(0.35, `rgba(6, 182, 212, ${(0.9 * (1 - p)).toFixed(3)})`);
+        wGrad.addColorStop(0.7, `rgba(99, 102, 241, ${(0.85 * (1 - p)).toFixed(3)})`);
+        wGrad.addColorStop(1, `rgba(167, 139, 250, ${(0.8 * (1 - p)).toFixed(3)})`);
         ctx.beginPath();
-        ctx.arc(w.x, w.y, 7 + ease * 34, 0, Math.PI * 2);
-        ctx.lineWidth = Math.max(0.8, 2 * (1 - p));
-        ctx.strokeStyle = `rgba(21, 149, 211, ${(0.75 * (1 - p)).toFixed(3)})`;
+        ctx.arc(w.x, w.y, r, 0, Math.PI * 2);
+        ctx.lineWidth = Math.max(0.8, 2.6 * (1 - p));
+        ctx.strokeStyle = wGrad;
         ctx.stroke();
+
+        // Inner echoing pulse ring
+        if (p > 0.14) {
+          const r2 = Math.max(2, r * 0.62);
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, r2, 0, Math.PI * 2);
+          ctx.lineWidth = Math.max(0.5, 1.4 * (1 - p));
+          ctx.strokeStyle = `rgba(125, 211, 252, ${(0.55 * (1 - p)).toFixed(3)})`;
+          ctx.stroke();
+        }
       }
 
-      // Click shard sparks
+      // Click multi-color shard sparks
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
         const p = (now - s.born) / s.dur;
@@ -332,18 +361,19 @@ export default function CustomCursor() {
         const drag = 1 - p * 0.42;
         const x = s.x + s.vx * sec * drag;
         const y = s.y + s.vy * sec * drag;
-        const len = s.size * 2.4 * (1 - p * 0.55);
-        const thick = Math.max(0.8, s.size * (1 - p * 0.7));
+        const len = s.size * 2.5 * (1 - p * 0.52);
+        const thick = Math.max(0.8, s.size * (1 - p * 0.68));
 
         ctx.save();
+        ctx.globalAlpha = 1 - p;
         ctx.translate(x, y);
         ctx.rotate(Math.atan2(s.vy, s.vx));
-        ctx.fillStyle = p < 0.3 ? `rgba(125, 211, 252, ${(1 - p).toFixed(3)})` : `rgba(21, 149, 211, ${(1 - p).toFixed(3)})`;
+        ctx.fillStyle = s.hue;
         ctx.fillRect(-len * 0.5, -thick * 0.5, len, thick);
         ctx.restore();
       }
 
-      // 4. Auto-sleep when everything has settled (0% idle CPU/GPU!)
+      // 4. Auto-sleep when settled (0% idle CPU/GPU)
       const hudMoving =
         Math.abs(desiredX - hudX) > 0.3 ||
         Math.abs(desiredY - hudY) > 0.3 ||
@@ -384,7 +414,7 @@ export default function CustomCursor() {
     <div aria-hidden="true" className="custom-cursor-root">
       <canvas ref={canvasRef} className="cursor-canvas" />
 
-      {/* Magnetic 4-corner HUD targeting brackets (snaps to exact button/link box!) */}
+      {/* Magnetic 4-corner HUD brackets with live flowing gradient */}
       <div ref={reticleRef} data-mode="hidden" data-pressed="false" className="cursor-reticle">
         <span className="cursor-bracket cursor-bracket-tl" />
         <span className="cursor-bracket cursor-bracket-tr" />
@@ -392,7 +422,7 @@ export default function CustomCursor() {
         <span className="cursor-bracket cursor-bracket-br" />
       </div>
 
-      {/* Frosted midnight-navy VIEW badge for projects & articles */}
+      {/* Live flowing-gradient VIEW badge for projects & articles */}
       <div ref={badgeRef} data-mode="hidden" data-pressed="false" className="cursor-badge">
         <span>VIEW</span>
         <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -401,18 +431,103 @@ export default function CustomCursor() {
         </svg>
       </div>
 
-      {/* Sharp geometric precision pointer arrow (zero drop-shadow repaint lag) */}
+      {/* Stealth precision arrow with continuously flowing aurora gradient inside */}
       <div ref={pointerRef} data-mode="hidden" data-pressed="false" className="syshub-cursor-arrow">
-        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            {/* High-contrast liquid aurora gradient flowing through arrow body */}
+            <linearGradient
+              id="syshubCursorFlow"
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="100%"
+              gradientUnits="objectBoundingBox"
+              spreadMethod="reflect"
+            >
+              <stop offset="0%" stopColor="#020c21" />
+              <stop offset="18%" stopColor="#0284c7" />
+              <stop offset="36%" stopColor="#06b6d4" />
+              <stop offset="52%" stopColor="#e0f2fe" />
+              <stop offset="68%" stopColor="#6366f1" />
+              <stop offset="84%" stopColor="#a78bfa" />
+              <stop offset="100%" stopColor="#020c21" />
+              <animateTransform
+                attributeName="gradientTransform"
+                type="translate"
+                from="-1.2 -1.2"
+                to="1.2 1.2"
+                dur="1.5s"
+                repeatCount="indefinite"
+              />
+            </linearGradient>
+
+            {/* 360-degree orbiting prismatic neon rim light */}
+            <linearGradient
+              id="syshubCursorRim"
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="100%"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#f0f9ff" />
+              <stop offset="28%" stopColor="#38bdf8" />
+              <stop offset="55%" stopColor="#818cf8" />
+              <stop offset="78%" stopColor="#a78bfa" />
+              <stop offset="100%" stopColor="#06b6d4" />
+              <animateTransform
+                attributeName="gradientTransform"
+                type="rotate"
+                from="0 15 15"
+                to="360 15 15"
+                dur="2s"
+                repeatCount="indefinite"
+              />
+            </linearGradient>
+
+            {/* Fast counter-gliding crystal specular facet */}
+            <linearGradient
+              id="syshubCursorFacet"
+              x1="0%"
+              y1="0%"
+              x2="100%"
+              y2="100%"
+              gradientUnits="objectBoundingBox"
+              spreadMethod="reflect"
+            >
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.98" />
+              <stop offset="32%" stopColor="#38bdf8" stopOpacity="0.72" />
+              <stop offset="62%" stopColor="#a78bfa" stopOpacity="0.58" />
+              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.22" />
+              <animateTransform
+                attributeName="gradientTransform"
+                type="translate"
+                from="1 -0.6"
+                to="-1 0.6"
+                dur="1.15s"
+                repeatCount="indefinite"
+              />
+            </linearGradient>
+          </defs>
+
+          {/* Main stealth arrow body */}
           <path
-            d="M4.5 3.5L23.2 11.4C24.1 11.8 24 13.1 23 13.3L14.8 15.1L12.7 23.2C12.4 24.2 11.1 24.2 10.7 23.3L4.5 3.5Z"
-            fill="#020c21"
-            stroke="#7dd3fc"
-            strokeWidth="1.6"
+            d="M4.5 3.5L24.8 12C25.9 12.5 25.8 14 24.6 14.3L15.6 16.4L13.3 25.2C13 26.4 11.4 26.5 10.9 25.3L4.5 3.5Z"
+            fill="url(#syshubCursorFlow)"
+            stroke="url(#syshubCursorRim)"
+            strokeWidth="2"
             strokeLinejoin="round"
           />
-          <path d="M8.8 7.8L13.5 13.1L17.6 11.6L8.8 7.8Z" fill="#1595d3" />
-          <circle cx="5" cy="4.2" r="1.4" fill="#e0f2fe" />
+          {/* Inner glossy facet */}
+          <path
+            d="M7.6 6.8L14.5 14.2L20.2 12.8L7.6 6.8Z"
+            fill="url(#syshubCursorFacet)"
+          />
+          {/* Breathing pinpoint bright click tip */}
+          <circle cx="5.2" cy="4.4" r="1.6" fill="#f0f9ff">
+            <animate attributeName="r" values="1.4;2.1;1.4" dur="1.6s" repeatCount="indefinite" />
+          </circle>
         </svg>
       </div>
     </div>

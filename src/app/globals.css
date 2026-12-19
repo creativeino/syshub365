@@ -1519,6 +1519,12 @@ body:has(.project-preview[open]) { overflow: hidden; }
 }
 
 /* ---------- Next-level SYSHUB365 custom cursor (fine-pointer desktop only) ---------- */
+@property --cursor-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
 .custom-cursor-root {
   display: none;
 }
@@ -1618,17 +1624,39 @@ body:has(.project-preview[open]) { overflow: hidden; }
     opacity: 1;
   }
 
-  .cursor-bracket {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    border-color: #1595d3;
-    border-style: solid;
-    transition: border-color 0.15s ease, transform 0.15s ease;
+  @keyframes cursorConicSpin {
+    to {
+      --cursor-angle: 360deg;
+    }
   }
 
-  .cursor-reticle[data-mode="link"] .cursor-bracket {
-    border-color: #0ea5e9;
+  @keyframes cursorGradFlow {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  .cursor-bracket {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: conic-gradient(
+      from var(--cursor-angle),
+      #06b6d4,
+      #38bdf8,
+      #818cf8,
+      #a78bfa,
+      #f0f9ff,
+      #06b6d4
+    );
+    animation: cursorConicSpin 1.8s linear infinite;
+    transition: transform 0.15s ease;
   }
 
   .cursor-reticle[data-pressed="true"] .cursor-bracket-tl {
@@ -1647,32 +1675,32 @@ body:has(.project-preview[open]) { overflow: hidden; }
   .cursor-bracket-tl {
     top: 0;
     left: 0;
-    border-width: 2px 0 0 2px;
     border-top-left-radius: 4px;
+    clip-path: polygon(0 0, 100% 0, 100% 2.5px, 2.5px 2.5px, 2.5px 100%, 0 100%);
   }
 
   .cursor-bracket-tr {
     top: 0;
     right: 0;
-    border-width: 2px 2px 0 0;
     border-top-right-radius: 4px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - 2.5px) 100%, calc(100% - 2.5px) 2.5px, 0 2.5px);
   }
 
   .cursor-bracket-bl {
     bottom: 0;
     left: 0;
-    border-width: 0 0 2px 2px;
     border-bottom-left-radius: 4px;
+    clip-path: polygon(0 0, 2.5px 0, 2.5px calc(100% - 2.5px), 100% calc(100% - 2.5px), 100% 100%, 0 100%);
   }
 
   .cursor-bracket-br {
     bottom: 0;
     right: 0;
-    border-width: 0 2px 2px 0;
     border-bottom-right-radius: 4px;
+    clip-path: polygon(calc(100% - 2.5px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(100% - 2.5px), calc(100% - 2.5px) calc(100% - 2.5px));
   }
 
-  /* Frosted midnight-navy VIEW badge */
+  /* Orbiting conic-gradient midnight-navy VIEW badge */
   .cursor-badge {
     position: fixed;
     top: 0;
@@ -1682,13 +1710,25 @@ body:has(.project-preview[open]) { overflow: hidden; }
     gap: 5px;
     padding: 8px 14px;
     border-radius: 9999px;
-    border: 1px solid rgba(125, 211, 252, 0.8);
-    background: linear-gradient(135deg, #020c21, #0b2545);
+    border: 2px solid transparent;
+    background:
+      linear-gradient(125deg, #020c21, #0b2545, #0e3a6e, #020c21) padding-box,
+      conic-gradient(
+        from var(--cursor-angle),
+        #06b6d4,
+        #38bdf8,
+        #818cf8,
+        #a78bfa,
+        #f0f9ff,
+        #06b6d4
+      ) border-box;
+    background-size: 280% 280%, 100% 100%;
+    animation: cursorConicSpin 1.8s linear infinite, cursorGradFlow 2.6s ease infinite;
     font-family: var(--font-plus-jakarta-sans), var(--font-dm-sans), sans-serif;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.14em;
-    color: #7dd3fc;
+    color: #f0f9ff;
     line-height: 1;
     pointer-events: none;
     will-change: transform, opacity;
