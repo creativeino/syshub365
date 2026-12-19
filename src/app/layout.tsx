@@ -1,3 +1,4 @@
+import CustomCursor from "@/components/CustomCursor";
 import MotionProvider from "@/components/MotionProvider";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
@@ -59,6 +60,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body id="site-top" className={`${dmSans.variable} ${plusJakartaSans.variable} font-sans`}>
+        <CustomCursor />
         <MotionProvider />
         <SiteHeader />
         {children}

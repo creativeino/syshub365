@@ -1517,3 +1517,202 @@ body:has(.project-preview[open]) { overflow: hidden; }
 .modal-panel-in {
   animation: modalPanelIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+
+/* ---------- Next-level SYSHUB365 custom cursor (fine-pointer desktop only) ---------- */
+.custom-cursor-root {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .custom-cursor-root {
+    display: block;
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+  }
+
+  body.has-custom-cursor,
+  body.has-custom-cursor a,
+  body.has-custom-cursor button,
+  body.has-custom-cursor [role="button"],
+  body.has-custom-cursor summary,
+  body.has-custom-cursor label[for] {
+    cursor: none !important;
+  }
+
+  body.has-custom-cursor input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  body.has-custom-cursor textarea,
+  body.has-custom-cursor select,
+  body.has-custom-cursor [contenteditable="true"] {
+    cursor: text !important;
+  }
+
+  .cursor-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Geometric precision pointer arrow (zero drop-shadow repaint lag) */
+  .syshub-cursor-arrow {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 26px;
+    height: 26px;
+    margin-left: -4px;
+    margin-top: -3px;
+    pointer-events: none;
+    transform-origin: 4px 3px;
+    will-change: transform, opacity;
+    contain: layout style;
+    transition: opacity 0.14s ease;
+  }
+
+  .syshub-cursor-arrow svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .syshub-cursor-arrow[data-mode="hidden"],
+  .syshub-cursor-arrow[data-mode="text"],
+  .syshub-cursor-arrow[data-mode="view"] {
+    opacity: 0;
+  }
+
+  .syshub-cursor-arrow[data-mode="link"] svg {
+    transform: scale(0.9);
+  }
+
+  .syshub-cursor-arrow[data-pressed="true"] svg {
+    transform: scale(0.76);
+  }
+
+  /* Magnetic 4-corner HUD targeting brackets (JS-driven size/position, zero CSS transition fight) */
+  .cursor-reticle {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 30px;
+    height: 30px;
+    pointer-events: none;
+    will-change: transform, width, height, opacity;
+    contain: layout style;
+    transition: opacity 0.16s ease;
+  }
+
+  .cursor-reticle[data-mode="hidden"],
+  .cursor-reticle[data-mode="text"],
+  .cursor-reticle[data-mode="view"] {
+    opacity: 0;
+  }
+
+  .cursor-reticle[data-mode="default"] {
+    opacity: 0.38;
+  }
+
+  .cursor-reticle[data-mode="link"] {
+    opacity: 1;
+  }
+
+  .cursor-bracket {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: #1595d3;
+    border-style: solid;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .cursor-reticle[data-mode="link"] .cursor-bracket {
+    border-color: #0ea5e9;
+  }
+
+  .cursor-reticle[data-pressed="true"] .cursor-bracket-tl {
+    transform: translate(3px, 3px);
+  }
+  .cursor-reticle[data-pressed="true"] .cursor-bracket-tr {
+    transform: translate(-3px, 3px);
+  }
+  .cursor-reticle[data-pressed="true"] .cursor-bracket-bl {
+    transform: translate(3px, -3px);
+  }
+  .cursor-reticle[data-pressed="true"] .cursor-bracket-br {
+    transform: translate(-3px, -3px);
+  }
+
+  .cursor-bracket-tl {
+    top: 0;
+    left: 0;
+    border-width: 2px 0 0 2px;
+    border-top-left-radius: 4px;
+  }
+
+  .cursor-bracket-tr {
+    top: 0;
+    right: 0;
+    border-width: 2px 2px 0 0;
+    border-top-right-radius: 4px;
+  }
+
+  .cursor-bracket-bl {
+    bottom: 0;
+    left: 0;
+    border-width: 0 0 2px 2px;
+    border-bottom-left-radius: 4px;
+  }
+
+  .cursor-bracket-br {
+    bottom: 0;
+    right: 0;
+    border-width: 0 2px 2px 0;
+    border-bottom-right-radius: 4px;
+  }
+
+  /* Frosted midnight-navy VIEW badge */
+  .cursor-badge {
+    position: fixed;
+    top: 0;
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 14px;
+    border-radius: 9999px;
+    border: 1px solid rgba(125, 211, 252, 0.8);
+    background: linear-gradient(135deg, #020c21, #0b2545);
+    font-family: var(--font-plus-jakarta-sans), var(--font-dm-sans), sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #7dd3fc;
+    line-height: 1;
+    pointer-events: none;
+    will-change: transform, opacity;
+    contain: layout style;
+    opacity: 0;
+    transition: opacity 0.16s ease, padding 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .cursor-badge svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .cursor-badge[data-mode="view"] {
+    opacity: 1;
+  }
+
+  .cursor-badge[data-mode="view"][data-pressed="true"] {
+    padding: 6px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .custom-cursor-root {
+    display: none !important;
+  }
+}
