@@ -1,5 +1,6 @@
 "use client";
 
+import ButtonLabel from "@/components/ButtonLabel";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -18,16 +19,16 @@ export default function Articles() {
   return (
     <section id="articles" className="scroll-mt-28 pt-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-3xl font-light tracking-tight">Latest <strong className="font-semibold">articles</strong></h2>
+        <h2 className="text-3xl font-medium tracking-tight">Latest <strong className="font-extrabold">articles</strong></h2>
         <input type="search" value={query} onChange={e => setQuery(e.target.value)} aria-label="Search articles" placeholder="Search articles…" className="w-full rounded-full border border-sky-200 bg-white px-5 py-3 focus:outline-sky-600 sm:max-w-xs" />
       </div>
       <div role="group" aria-label="Article topics" className="my-6 flex flex-wrap gap-2">
         {categories.map(name => (
-          <button key={name} type="button" aria-pressed={name === category} onClick={() => setCategory(name)} className="min-h-11 cursor-pointer rounded-full border border-sky-100 bg-white px-4 text-sm font-semibold transition hover:border-sky-400 aria-pressed:bg-[#020c21] aria-pressed:text-white">{name}</button>
+          <button key={name} type="button" aria-pressed={name === category} onClick={() => setCategory(name)} className="hero-button hero-button-small inline-flex">{name}</button>
         ))}
       </div>
       <p role="status" className="sr-only">{articles.length} articles found</p>
-      {!articles.length && <p className="py-12 text-center">No matching articles. <button type="button" className="cursor-pointer text-sky-700 underline" onClick={() => { setCategory("All"); setQuery(""); }}>Clear filters</button></p>}
+      {!articles.length && <p className="py-12 text-center">No matching articles. <button type="button" className="hero-button hero-button-small inline-flex" onClick={() => { setCategory("All"); setQuery(""); }}><ButtonLabel>Clear filters</ButtonLabel></button></p>}
       <div className="grid gap-6 md:grid-cols-2">
         {articles.map(post => (
           <Link href={post.href} key={post.slug} className="group relative rounded-3xl focus-visible:outline-sky-700">
@@ -40,7 +41,7 @@ export default function Articles() {
                 <p className="text-sm text-sky-800">{post.category} · {post.date} · {post.read}</p>
                 <h3 className="mt-3 text-2xl font-semibold tracking-tight transition-colors group-hover:text-sky-700">{post.title}</h3>
                 <p className="my-4 leading-7 text-slate-600">{post.excerpt}</p>
-                <span className="mt-auto self-start rounded-full border border-sky-200 bg-white px-5 py-2 text-sm font-semibold group-hover:bg-gradient-to-r group-hover:from-[#020c21] group-hover:to-[#1595d3] group-hover:text-white">Read article ↗</span>
+                <span className="hero-button hero-button-small hero-button-card inline-flex mt-auto self-start"><ButtonLabel arrow>Read article</ButtonLabel></span>
               </div>
             </article>
             <span aria-hidden="true" className="glass-surface absolute top-0 right-0 grid size-[54px] place-items-center rounded-full text-2xl text-sky-700 transition group-hover:scale-110 group-hover:text-white">

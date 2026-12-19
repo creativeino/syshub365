@@ -1,0 +1,52 @@
+.team { max-width: 535px; }
+.team > svg { filter: drop-shadow(0 16px 13px #034b8517); }
+.editor, .canvas { filter: drop-shadow(0 8px 7px #043d7226); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .editor { animation: lift 5s ease-in-out infinite; }
+  .canvas { animation: lift 5s ease-in-out -2.5s infinite; }
+  .code, .curve { stroke-dasharray: 100; animation: reveal 5s ease-in-out infinite; }
+  .pointer { animation: edit 5s ease-in-out infinite; }
+  .spark { animation: shimmer 3s ease-in-out infinite; }
+  .nod { transform-origin: 312px 160px; animation: nod 6s ease-in-out infinite; }
+  .turn { transform-origin: 142px 267px; animation: turn 7s ease-in-out infinite; }
+  .listen { transform-origin: 471px 259px; animation: listen 6s ease-in-out infinite; }
+  .eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.8s infinite; }
+  .turn .eyes { animation-delay: -1.7s; }
+  .listen .eyes { animation-delay: -3.4s; }
+  .typing { transform-origin: 179px 379px; animation: type .7s ease-in-out infinite; }
+  .point { transform-origin: 522px 333px; animation: explain 6s ease-in-out infinite; }
+  .steam { animation: steam 2.8s ease-out infinite; }
+  .mark { animation: glow 3s ease-in-out infinite; }
+}
+
+@keyframes lift { 50% { transform: translateY(-12px); } }
+@keyframes reveal {
+  0%, 100% { stroke-dashoffset: 100; }
+  45%, 80% { stroke-dashoffset: 0; }
+}
+@keyframes edit {
+  0%, 100% { transform: translate(-80px,35px); }
+  22% { transform: translate(-48px,-7px); }
+  45%, 80% { transform: none; }
+}
+@keyframes shimmer { 50% { opacity: .4; transform: rotate(45deg) scale(.6); } }
+@keyframes blink { 0%, 44%, 50%, 100% { transform: scaleY(1); } 47% { transform: scaleY(.06); } }
+@keyframes nod {
+  25%, 64% { transform: rotate(4deg); }
+  40%, 52% { transform: translateY(5px) rotate(-3deg); }
+}
+@keyframes turn { 45%, 65% { transform: rotate(6deg); } }
+@keyframes listen { 25%, 75% { transform: rotate(-6deg); } }
+@keyframes type { 32%, 80% { transform: rotate(-7deg); } 60% { transform: none; } }
+@keyframes explain {
+  0%, 100% { transform: rotate(-5deg); }
+  30%, 65% { transform: rotate(11deg); }
+  45% { transform: rotate(6deg); }
+}
+@keyframes steam {
+  from { transform: translateY(8px); opacity: 0; }
+  36% { opacity: .9; }
+  to { transform: translate(6px,-24px); opacity: 0; }
+}
+@keyframes glow { 50% { stroke: white; opacity: .77; } }

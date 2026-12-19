@@ -50,9 +50,6 @@
 .times input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .times span { border: 1px solid #d0e1ef; padding: 10px 12px; border-radius: 24px; color: #425673; cursor: pointer; font-size: 13px; }
 .times input:checked + span { background: #e1f4ff; border-color: #087fba; color: #005984; }
-.send { background: linear-gradient(105deg,#071c37,#0669a3); padding: 14px; border-radius: 28px; color: white; font-weight: 600; cursor: pointer; }
-.send span { display: inline-block; margin-left: 8px; }
-.send:hover { background: #055b8e; }
 .office { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 32px; padding: 32px 10px 0; color: #455975; font-size: 14px; }
 .office div { margin-right: auto; }
 .office a { color: #096595; font-weight: 600; }

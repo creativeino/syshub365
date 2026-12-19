@@ -22,11 +22,17 @@ export default function RevealObserver() {
           }
         });
       },
-      { threshold: 0.12 }
+      { rootMargin: "0px 0px 80px" }
     );
 
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    els.forEach((el) => {
+      if (el.getBoundingClientRect().top > window.innerHeight) el.classList.add("pending");
+      io.observe(el);
+    });
+    return () => {
+      io.disconnect();
+      els.forEach(el => el.classList.remove("pending"));
+    };
   }, []);
 
   return null;

@@ -1,3 +1,4 @@
+import ButtonLabel from "@/components/ButtonLabel";
 import blogPosts from "@/data/blogPosts.json";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,8 +10,8 @@ export default function BlogSection() {
       <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#1595d3]">Insights</p>
-          <h2 className="mb-3 text-3xl font-light tracking-tight text-[#020c21] sm:text-4xl">
-            Latest <strong className="font-semibold">Articles.</strong>
+          <h2 className="mb-3 text-3xl font-medium tracking-tight text-[#020c21] sm:text-4xl">
+            Latest <strong className="font-extrabold">Articles.</strong>
           </h2>
           <p className="text-base leading-relaxed text-[#4d5b77]">
             Practical guides to software architecture, design and delivery from our team.
@@ -18,20 +19,9 @@ export default function BlogSection() {
         </div>
         <Link
           href="/blog"
-          className="group relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[#1595d3]/30 bg-white/75 px-7 py-3 text-sm font-semibold text-[#231f20] shadow-[0_8px_24px_rgba(21,149,211,0.12)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[#1595d3] hover:text-white hover:shadow-[0_14px_34px_rgba(21,149,211,0.38)]"
+          className="hero-button inline-flex"
         >
-          <span
-            aria-hidden="true"
-            className="absolute left-1/2 top-1/2 -z-10 h-0 w-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-[#231f20] to-[#1595d3] transition-all duration-400 ease-out group-hover:h-60 group-hover:w-60"
-          />
-          <span className="relative inline-flex h-5 items-center justify-center overflow-hidden">
-            <span className="transition-transform duration-300 ease-out group-hover:-translate-y-full">
-              View All Articles
-            </span>
-            <span className="absolute left-0 top-full transition-transform duration-300 ease-out group-hover:-translate-y-full">
-              View All Articles
-            </span>
-          </span>
+          <ButtonLabel arrow>View All Articles</ButtonLabel>
         </Link>
       </div>
 
@@ -55,7 +45,7 @@ export default function BlogSection() {
                 aria-hidden="true"
                 className="absolute inset-0 bg-gradient-to-t from-[#020c21]/92 via-[#020c21]/40 to-transparent transition-opacity duration-400 sm:group-hover:opacity-0"
               />
-              <span className="absolute left-4 top-4 rounded-full border border-white/40 bg-[#020c21]/70 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+              <span className="absolute left-4 top-4 rounded-full border border-white/40 bg-[#020c21]/80 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
                 {post.category}
               </span>
               <div className="blog-card-overlay absolute inset-x-0 bottom-0 hidden p-6 transition-all duration-400 sm:block sm:group-hover:translate-y-4 sm:group-hover:opacity-0">
@@ -83,8 +73,7 @@ export default function BlogSection() {
                 <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#4d5b77] sm:text-sm">{post.excerpt}</p>
               </div>
 
-              <span className="mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-gradient-to-r from-[#020c21] to-[#1595d3] px-5 py-2 text-xs font-semibold text-white shadow-[0_8px_20px_rgba(21,149,211,0.25)] transition-all duration-300 group-hover:gap-3 group-hover:shadow-[0_12px_26px_rgba(21,149,211,0.38)]">
-                Read more
+              <span className="hero-button hero-button-small hero-button-card inline-flex mt-4 w-fit"><ButtonLabel>Read more
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -94,8 +83,7 @@ export default function BlogSection() {
                   aria-hidden="true"
                 >
                   <path d="M5 12h14M13 5l7 7-7 7" />
-                </svg>
-              </span>
+                </svg></ButtonLabel></span>
             </div>
           </Link>
         ))}

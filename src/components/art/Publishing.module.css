@@ -1,0 +1,18 @@
+.pen { offset-rotate: 0deg; offset-distance: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .pen { animation: write 6s ease-in-out infinite; filter: drop-shadow(7px 7px 5px #13316a33); }
+  .shackle { animation: lock 6s ease-in-out infinite; }
+  .scan { animation: scan 6s ease-in-out infinite; }
+}
+@keyframes write {
+  0%, 8% { offset-distance: 0; }
+  48%, 86% { offset-distance: 100%; }
+  93% { transform: translateY(-30px); }
+  100% { offset-distance: 0; }
+}
+@keyframes lock { 0%, 100% { transform: translateY(-19px); } 15%, 86% { transform: none; } }
+@keyframes scan {
+  0%, 16%, 90%, 100% { opacity: 0; transform: translateY(-59px); }
+  30%, 70% { opacity: 1; }
+  52% { transform: translateY(111px); }
+}

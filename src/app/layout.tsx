@@ -1,11 +1,20 @@
+import MotionProvider from "@/components/MotionProvider";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import type { Metadata } from "next";
-import { Inter, Sora } from "next/font/google";
+import { DM_Sans, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap" });
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-dm-sans",
+  display: "swap",
+});
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-plus-jakarta-sans",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -49,7 +58,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body id="site-top" className={`${inter.variable} ${sora.variable} font-sans`}>
+      <body id="site-top" className={`${dmSans.variable} ${plusJakartaSans.variable} font-sans`}>
+        <MotionProvider />
         <SiteHeader />
         {children}
         <SiteFooter />

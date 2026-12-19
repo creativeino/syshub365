@@ -1,7 +1,9 @@
+import ButtonLabel from "@/components/ButtonLabel";
 import BackLink from "@/components/BackLink";
 import ServiceArt from "../../services/ServiceArt";
 import Link from "next/link";
 import Image from "next/image";
+import ProjectPreview from "./ProjectPreview";
 import { notFound } from "next/navigation";
 import cases from "@/data/caseStudies.json";
 import PageHeading from "@/components/PageHeading";
@@ -53,15 +55,13 @@ export default async function CaseStudy({ params }: Props) {
             <p>{project.description}</p>
             <div className="flex flex-wrap items-center gap-3">
               {project.website && (
-                <a href={project.website} target="_blank" rel="noopener noreferrer" className="service-jump gap-2">
-                  Visit Website
+                <a href={project.website} target="_blank" rel="noopener noreferrer" className="hero-button inline-flex"><ButtonLabel>Visit Website
                   <svg aria-hidden="true" className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                     <path d="M6 18 18 6M6 6h12v12" />
                   </svg>
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
+                  <span className="sr-only"> (opens in a new tab)</span></ButtonLabel></a>
               )}
-              <a href="#overview" className={project.website ? "rounded-full border border-sky-200 bg-white/80 px-5 py-3 text-sm font-semibold hover:text-sky-700" : "service-jump"}>Project overview ↓</a>
+              <a href="#overview" className="hero-button inline-flex"><ButtonLabel>Project overview ↓</ButtonLabel></a>
             </div>
           </div>
           <ServiceArt scene="portfolio" icon={projectIcons[slug]} />
@@ -79,16 +79,16 @@ export default async function CaseStudy({ params }: Props) {
             </ul>
           </aside>
         </section>
-        <figure className="mx-auto mb-14 max-w-5xl">
+        <ProjectPreview title={project.title}>
           <Image
             src={`/projects/${project.image}.webp`}
             alt={`${project.title} — ${project.category}`}
             width={project.group === "Design" ? 1024 : 1366}
             height={slug === "algotrader" ? 655 : project.group === "Design" ? 768 : 643}
-            sizes="(max-width: 1100px) 94vw, 1024px"
+            sizes="(max-width: 1100px) 94vw, 1366px"
             className="h-auto w-full rounded-2xl shadow-[0_16px_48px_rgba(28,52,92,0.12)] sm:rounded-3xl"
           />
-        </figure>
+        </ProjectPreview>
         <h2 className="mt-6 mb-7 text-3xl font-light tracking-tight">Key <strong className="font-semibold">features</strong></h2>
         <ol className="grid gap-5 md:grid-cols-2">
           {project.features.map((feature, i) => {
@@ -110,8 +110,8 @@ export default async function CaseStudy({ params }: Props) {
         <section className="mt-16 rounded-3xl border border-white bg-white/85 px-6 py-12 text-center shadow-[0_24px_64px_rgba(28,52,92,0.1)]">
           <h2 className="text-3xl font-light tracking-tight">Planning a <strong className="font-semibold">similar project?</strong></h2>
           <div className="mt-6 flex flex-wrap justify-center gap-4">
-            <Link className="service-jump" href="/contact">Start a Project ↗</Link>
-            <Link className="rounded-full border border-sky-100 px-5 py-3 text-sm font-semibold hover:text-sky-700" href={`/projects/${next.slug}`}>Next case study · {next.title} →</Link>
+            <Link className="hero-button inline-flex" href="/contact"><ButtonLabel arrow>Start a Project</ButtonLabel></Link>
+            <Link className="hero-button inline-flex" href={`/projects/${next.slug}`}><ButtonLabel>Next case study · {next.title} →</ButtonLabel></Link>
           </div>
         </section>
       </main>

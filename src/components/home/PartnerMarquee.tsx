@@ -7,14 +7,13 @@ const ecosystems = [
   { name: "Cisco", src: "/cisco-2.svg" },
   { name: "Adobe", src: "/adobe-2.svg" },
   { name: "Next.js", src: "/next.svg" },
-  { name: "Vercel", src: "/vercel.svg" },
 ];
 
 /** Scrolling ecosystem & cloud technology marquee built from local SVG brand assets. */
 export default function PartnerMarquee() {
   return (
     <section aria-label="Platforms and cloud ecosystems" className="py-6 sm:py-8">
-      <div className="glass-surface rounded-3xl border border-white/60 px-4 py-5 sm:px-8 sm:py-6">
+      <div className="glass-surface rounded-3xl px-4 py-5 sm:px-8 sm:py-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <p className="text-[11px] font-semibold uppercase tracking-widest text-[#4d5b77]">
             Built on enterprise cloud &amp; modern web stacks
@@ -26,7 +25,7 @@ export default function PartnerMarquee() {
         </div>
 
         <div className="marquee-mask overflow-hidden">
-          <div className="marquee-track items-center gap-10 py-1 sm:gap-14">
+          <div className="marquee-track items-center py-1">
             {[0, 1].map((dupIdx) => (
               <div
                 key={dupIdx}
@@ -42,7 +41,6 @@ export default function PartnerMarquee() {
                       src={item.src}
                       alt={dupIdx === 0 ? item.name : ""}
                       className="h-6 w-auto max-w-[110px] object-contain sm:h-7"
-                      loading="lazy"
                     />
                   </div>
                 ))}

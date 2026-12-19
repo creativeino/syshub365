@@ -1,5 +1,6 @@
 "use client";
 
+import ButtonLabel from "@/components/ButtonLabel";
 import BackLink from "@/components/BackLink";
 import PageHeading from "@/components/PageHeading";
 import ServiceArt from "./ServiceArt";
@@ -162,11 +163,11 @@ export default function ServicesPage() {
         {/* Ambient Background Glows matching Homepage */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-[#1595d3]/15 blur-3xl"
+          className="pointer-events-none absolute -left-32 top-0 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(21,149,211,0.16)_0%,transparent_70%)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 top-40 h-96 w-96 rounded-full bg-[#7dd3fc]/25 blur-3xl"
+          className="pointer-events-none absolute -right-24 top-28 h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(125,211,252,0.28)_0%,transparent_70%)]"
         />
 
         <div className="relative mx-auto max-w-6xl">
@@ -176,9 +177,9 @@ export default function ServicesPage() {
                 <p className="service-kicker">SYSHUB365 / Services</p>
                 <PageHeading intro="Our specialist" emphasis="services." />
                 <p>Explore software development, design, AI and cloud services. Choose a specialty to see how we work and which tools we use.</p>
-                <a href="#catalog" className="service-jump">Browse services ↓</a>
+                <a href="#catalog" className="hero-button inline-flex"><ButtonLabel>Browse services ↓</ButtonLabel></a>
               </div>
-              <ServiceArt icon={activeCategory === "All" ? "M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5" : filteredServices[0].icon} />
+              <ServiceArt category={activeCategory} icon={activeCategory === "All" ? "M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5" : filteredServices[0].icon} />
             </section>
 
             <div id="catalog" className="service-filters">
@@ -192,11 +193,7 @@ export default function ServicesPage() {
                     aria-pressed={isActive}
                   type="button"
                   onClick={() => setActiveCategory(category)}
-                  className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
-                    isActive
-                      ? "bg-[#020c21] text-white shadow-md"
-                      : "border border-white/80 bg-white/75 text-[#4d5b77] hover:border-[#1595d3]/30 hover:text-[#020c21]"
-                  }`}
+                  className="hero-button hero-button-small inline-flex"
                 >
                   {category}
                 </button>
@@ -229,28 +226,9 @@ export default function ServicesPage() {
                   <div className="mt-auto pt-5">
                     <Link
                       href={`/services/${service.slug}`} aria-label={`Explore More about ${service.title}`}
-                      className="group/btn relative isolate inline-flex items-center justify-center overflow-hidden rounded-full border border-[#1595d3]/25 bg-white/80 px-4 py-2 text-xs font-semibold text-[#231f20] shadow-sm transition-all duration-300 hover:border-transparent hover:text-white hover:shadow-[0_10px_24px_rgba(2,12,33,0.28)]"
+                      className="hero-button hero-button-small inline-flex"
                     >
-                      <span
-                        aria-hidden="true"
-                        className="absolute left-1/2 top-1/2 z-0 h-0 w-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-[#020c21] to-[#1595d3] transition-all duration-400 ease-out group-hover/btn:h-60 group-hover/btn:w-60"
-                      />
-                      <span className="relative z-10 inline-flex h-4 items-center justify-center overflow-hidden">
-                        <span className="inline-flex items-center gap-1.5 transition-transform duration-300 ease-out group-hover/btn:-translate-y-full">
-                          Explore More
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
-                            <path d="M7 17 17 7" />
-                            <path d="M7 7h10v10" />
-                          </svg>
-                        </span>
-                        <span className="absolute left-0 top-full inline-flex items-center gap-1.5 transition-transform duration-300 ease-out group-hover/btn:-translate-y-full">
-                          Explore More
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
-                            <path d="M7 17 17 7" />
-                            <path d="M7 7h10v10" />
-                          </svg>
-                        </span>
-                      </span>
+                      <ButtonLabel arrow>Explore More</ButtonLabel>
                     </Link>
                   </div>
                 </div>
@@ -282,13 +260,13 @@ export default function ServicesPage() {
           </div>
 
           {/* Bottom CTA Section */}
-          <section className="mt-16 overflow-hidden rounded-3xl border border-white/80 bg-white/85 p-8 text-center shadow-[0_24px_64px_rgba(28,52,92,0.1)] backdrop-blur-2xl sm:p-12">
+          <section className="glass-surface mt-16 overflow-hidden rounded-3xl p-8 text-center sm:p-12">
             <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#1595d3]/20 bg-[#f4f8fc] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-widest text-[#1595d3]">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               150+ International Clients
             </p>
-            <h2 className="text-3xl font-light tracking-tight text-[#020c21] sm:text-4xl">
-              Ready to accelerate <strong className="font-semibold">your growth?</strong>
+            <h2 className="text-3xl font-medium tracking-tight text-[#020c21] sm:text-4xl">
+              Ready to accelerate <strong className="font-extrabold">your growth?</strong>
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#4d5b77] sm:text-base">
               Tell us what you want to build and where your team needs support.
@@ -296,15 +274,15 @@ export default function ServicesPage() {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/contact"
-                className="rounded-full bg-[#020c21] px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-[#1595d3]"
+                className="hero-button inline-flex"
               >
-                Start a Project
+                <ButtonLabel>Start a Project</ButtonLabel>
               </Link>
               <Link
                 href="/"
-                className="rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-[#020c21] transition hover:border-[#1595d3]/40 hover:text-[#1595d3]"
+                className="hero-button inline-flex"
               >
-                Back to Home
+                <ButtonLabel>Back to Home</ButtonLabel>
               </Link>
             </div>
           </section>

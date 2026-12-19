@@ -1,0 +1,14 @@
+@media (prefers-reduced-motion: no-preference) {
+  .cursor { animation: edit 6s ease-in-out infinite; filter: drop-shadow(0 10px 8px #0315384d); }
+  .cloud { animation: slide 9s ease-in-out infinite; }
+  .sun { animation: rise 9s ease-in-out infinite; }
+  .swatch { animation: select 5s ease-in-out infinite; }
+}
+@keyframes edit {
+  0%, 100% { transform: translate(-180px,-38px); }
+  38%, 52% { transform: translate(0,0); }
+  74% { transform: translate(44px,-72px); }
+}
+@keyframes slide { 50% { transform: translateX(40px); } }
+@keyframes rise { 50% { transform: translate(-24px, 32px); } }
+@keyframes select { 12% { transform: translateY(-7px); } 25% { transform: none; } }

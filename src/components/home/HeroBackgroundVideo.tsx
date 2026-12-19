@@ -43,7 +43,7 @@ export default function HeroBackgroundVideo() {
     <div className="bg-wrap">
       <video
         ref={videoRef}
-        className="bg"
+        className="bg hero-parallax-media"
         autoPlay
         muted
         loop

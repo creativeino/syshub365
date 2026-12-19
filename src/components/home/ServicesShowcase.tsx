@@ -1,5 +1,6 @@
 "use client";
 
+import ButtonLabel from "@/components/ButtonLabel";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -163,8 +164,8 @@ export default function ServicesShowcase() {
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div className="max-w-2xl">
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#1595d3]">What We Do</p>
-          <h2 className="mb-3 text-3xl font-light tracking-tight text-[#020c21] sm:text-4xl">
-            Comprehensive <strong className="font-semibold">Digital Solutions.</strong>
+          <h2 className="mb-3 text-3xl font-medium tracking-tight text-[#020c21] sm:text-4xl">
+            Comprehensive <strong className="font-extrabold">Digital Solutions.</strong>
           </h2>
           <p className="text-base leading-relaxed text-[#4d5b77]">
             We provide end-to-end software development, from conceptual design and prototyping to deployment and
@@ -173,20 +174,9 @@ export default function ServicesShowcase() {
         </div>
         <Link
           href="/services"
-          className="group relative inline-flex cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[#1595d3]/30 bg-white/75 px-7 py-3 text-sm font-semibold text-[#231f20] shadow-[0_8px_24px_rgba(21,149,211,0.12)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[#1595d3] hover:text-white hover:shadow-[0_14px_34px_rgba(21,149,211,0.38)]"
+          className="hero-button inline-flex"
         >
-          <span
-            aria-hidden="true"
-            className="absolute left-1/2 top-1/2 -z-10 h-0 w-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-[#231f20] to-[#1595d3] transition-all duration-400 ease-out group-hover:h-60 group-hover:w-60"
-          />
-          <span className="relative inline-flex h-5 items-center justify-center overflow-hidden">
-            <span className="transition-transform duration-300 ease-out group-hover:-translate-y-full">
-              View All Services
-            </span>
-            <span className="absolute left-0 top-full transition-transform duration-300 ease-out group-hover:-translate-y-full">
-              View All Services
-            </span>
-          </span>
+          <ButtonLabel arrow>View All Services</ButtonLabel>
         </Link>
       </div>
 
@@ -201,11 +191,7 @@ export default function ServicesShowcase() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setActiveCategory(cat)}
-                className={`cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-all duration-300 ${
-                  active
-                    ? "bg-[#020c21] text-white shadow-[0_8px_20px_rgba(2,12,33,0.2)]"
-                    : "glass-surface text-[#4d5b77] hover:border-[#1595d3]/50 hover:text-[#020c21]"
-                }`}
+                className="hero-button hero-button-small inline-flex"
               >
                 {cat}
               </button>
@@ -238,28 +224,9 @@ export default function ServicesShowcase() {
                 <Link
                   href={`/services/${svc.slug}`}
                   aria-label={`Explore More about ${svc.title}`}
-                  className="group/btn relative z-20 isolate inline-flex items-center justify-center overflow-hidden rounded-full border border-[#1595d3]/25 bg-white/80 px-4 py-2 text-xs font-semibold text-[#231f20] shadow-sm transition-all duration-300 hover:border-transparent hover:text-white hover:shadow-[0_10px_24px_rgba(2,12,33,0.28)]"
+                  className="hero-button hero-button-small z-20 inline-flex"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-1/2 top-1/2 z-0 h-0 w-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-[#020c21] to-[#1595d3] transition-all duration-400 ease-out group-hover/btn:h-60 group-hover/btn:w-60"
-                  />
-                  <span className="relative z-10 inline-flex h-4 items-center justify-center overflow-hidden">
-                    <span className="inline-flex items-center gap-1.5 transition-transform duration-300 ease-out group-hover/btn:-translate-y-full">
-                      Explore More
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
-                        <path d="M7 17 17 7" />
-                        <path d="M7 7h10v10" />
-                      </svg>
-                    </span>
-                    <span className="absolute left-0 top-full inline-flex items-center gap-1.5 transition-transform duration-300 ease-out group-hover/btn:-translate-y-full">
-                      Explore More
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
-                        <path d="M7 17 17 7" />
-                        <path d="M7 7h10v10" />
-                      </svg>
-                    </span>
-                  </span>
+                  <ButtonLabel arrow>Explore More</ButtonLabel>
                 </Link>
               </div>
             </div>
@@ -295,9 +262,9 @@ export default function ServicesShowcase() {
           <button
             type="button"
             onClick={() => setShowAllServices((prev) => !prev)}
-            className="glass-surface inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1595d3]/25 px-6 py-2.5 text-xs font-semibold text-[#020c21] transition-all duration-300 hover:border-[#1595d3] hover:text-[#1595d3]"
+            className="hero-button inline-flex"
           >
-            {showAllServices ? "Show Featured 6" : `Show All ${filtered.length} Capabilities`}
+            <ButtonLabel>{showAllServices ? "Show Featured 6" : `Show All ${filtered.length} Capabilities`}
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -307,7 +274,7 @@ export default function ServicesShowcase() {
               aria-hidden="true"
             >
               <path d="m6 9 6 6 6-6" />
-            </svg>
+            </svg></ButtonLabel>
           </button>
         </div>
       )}

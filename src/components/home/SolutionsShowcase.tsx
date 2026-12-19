@@ -1,5 +1,6 @@
 "use client";
 
+import ButtonLabel from "@/components/ButtonLabel";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
@@ -201,8 +202,8 @@ export default function SolutionsShowcase() {
       <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#1595d3]">Our Solutions</p>
-          <h2 className="mb-3 text-3xl font-light tracking-tight text-[#020c21] sm:text-4xl">
-            Enterprise <strong className="font-semibold">Command Platforms.</strong>
+          <h2 className="mb-3 text-3xl font-medium tracking-tight text-[#020c21] sm:text-4xl">
+            Enterprise <strong className="font-extrabold">Command Platforms.</strong>
           </h2>
           <p className="text-base leading-relaxed text-[#4d5b77]">
             Purpose-built ERP and CRM architectures engineered for real operational speed — inspect the live system
@@ -226,11 +227,7 @@ export default function SolutionsShowcase() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleSolutionSwitch(id)}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition-all duration-300 ${
-                  active
-                    ? "bg-[#020c21] text-white shadow-[0_10px_24px_rgba(2,12,33,0.28)]"
-                    : "text-[#4d5b77] hover:text-[#020c21]"
-                }`}
+                className="hero-button hero-button-small inline-flex"
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full transition-colors ${
@@ -284,19 +281,19 @@ export default function SolutionsShowcase() {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
               href={`/services/${current.slug}`}
-              className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#020c21] to-[#1595d3] px-6 py-3 text-xs font-semibold text-white shadow-[0_12px_28px_rgba(21,149,211,0.3)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(21,149,211,0.45)]"
+              className="hero-button inline-flex"
             >
-              <span>Explore {current.tabLabel}</span>
+              <ButtonLabel><span>Explore {current.tabLabel}</span>
               <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-0.5">
                 &rarr;
-              </span>
+              </span></ButtonLabel>
             </Link>
 
             <Link
               href="/contact"
-              className="glass-surface inline-flex items-center justify-center rounded-full border border-[#1595d3]/25 px-6 py-3 text-xs font-semibold text-[#020c21] transition hover:border-[#1595d3] hover:text-[#1595d3]"
+              className="hero-button inline-flex"
             >
-              Scope a Custom Build
+              <ButtonLabel>Scope a Custom Build</ButtonLabel>
             </Link>
           </div>
         </div>
@@ -311,7 +308,7 @@ export default function SolutionsShowcase() {
           {/* Ambient Cyan Stage Glow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1595d3]/25 blur-3xl sm:h-96 sm:w-96"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(21,149,211,0.24)_0%,transparent_70%)] sm:h-[34rem] sm:w-[34rem]"
           />
 
           <div
@@ -329,7 +326,7 @@ export default function SolutionsShowcase() {
             {/* Floating Z-Layer 1: Top-Right KPI Pill */}
             <div
               style={{ transform: "translateZ(42px)" }}
-              className="glass-strong float-card absolute -right-2 -top-5 z-20 hidden rounded-2xl border border-white/90 bg-white/90 px-4 py-3 shadow-[0_18px_40px_rgba(2,12,33,0.16)] sm:block"
+              className="glass-strong float-card absolute -right-2 -top-5 z-20 hidden rounded-2xl border border-white/80 bg-white/58 px-4 py-3 shadow-[0_18px_40px_rgba(2,12,33,0.16)] sm:block"
             >
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
@@ -389,7 +386,7 @@ export default function SolutionsShowcase() {
               {/* Console Body: Live Curve + Telemetry Bars */}
               <div className="relative z-10 mt-5 grid gap-5 sm:grid-cols-[0.95fr_1.05fr]">
                 {/* Left Panel: Big Metric + SVG Sparkline */}
-                <div className="flex flex-col justify-between rounded-2xl border border-white/12 bg-white/5 p-4 backdrop-blur-md">
+                <div className="flex flex-col justify-between rounded-2xl border border-white/12 bg-white/[0.06] p-4">
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[10px] font-semibold uppercase tracking-wider text-white/60">
@@ -407,7 +404,12 @@ export default function SolutionsShowcase() {
 
                   {/* Animated Cyan Telemetry Curve */}
                   <div className="mt-4">
-                    <svg viewBox="0 0 266 72" className="h-16 w-full overflow-visible" aria-hidden="true">
+                    <svg
+                      key={`${current.id}-${currentModule.id}`}
+                      viewBox="0 0 266 72"
+                      className="h-16 w-full overflow-visible"
+                      aria-hidden="true"
+                    >
                       <defs>
                         <linearGradient id={`sol-grad-${current.id}`} x1="0" y1="0" x2="0" y2="1">
                           <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.45" />
@@ -415,10 +417,12 @@ export default function SolutionsShowcase() {
                         </linearGradient>
                       </defs>
                       <polygon
+                        className="spark-area"
                         points={currentModule.chartArea}
                         fill={`url(#sol-grad-${current.id})`}
                       />
                       <polyline
+                        className="spark-line"
                         fill="none"
                         stroke="#38bdf8"
                         strokeWidth="2.5"
@@ -431,9 +435,9 @@ export default function SolutionsShowcase() {
                 </div>
 
                 {/* Right Panel: Progress Bars */}
-                <div className="flex flex-col justify-center space-y-3 rounded-2xl border border-white/12 bg-white/5 p-4 backdrop-blur-md">
-                  {currentModule.bars.map((bar) => (
-                    <div key={bar.label} className="space-y-1.5">
+                <div className="flex flex-col justify-center space-y-3 rounded-2xl border border-white/12 bg-white/[0.06] p-4">
+                  {currentModule.bars.map((bar, barIdx) => (
+                    <div key={`${current.id}-${currentModule.id}-${bar.label}`} className="space-y-1.5">
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="truncate font-medium text-white/90">{bar.label}</span>
                         <div className="flex shrink-0 items-center gap-2">
@@ -445,8 +449,8 @@ export default function SolutionsShowcase() {
                       </div>
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#1595d3] to-[#7dd3fc] transition-all duration-500 ease-out"
-                          style={{ width: `${bar.pct}%` }}
+                          className="sol-bar-fill h-full rounded-full bg-gradient-to-r from-[#1595d3] to-[#7dd3fc] transition-all duration-500 ease-out"
+                          style={{ width: `${bar.pct}%`, animationDelay: `${barIdx * 90}ms` }}
                         />
                       </div>
                     </div>
@@ -467,7 +471,7 @@ export default function SolutionsShowcase() {
             {/* Floating Z-Layer 2: Bottom-Left Live Event Toast */}
             <div
               style={{ transform: "translateZ(34px)" }}
-              className="glass-strong float-card-delayed mt-3 flex w-fit items-center gap-3 rounded-2xl border border-white/90 bg-white/92 px-4 py-2.5 shadow-[0_18px_40px_rgba(2,12,33,0.16)] sm:-mt-5 sm:ml-6"
+              className="glass-strong float-card-delayed mt-3 flex w-fit items-center gap-3 rounded-2xl border border-white/80 bg-white/62 px-4 py-2.5 shadow-[0_18px_40px_rgba(2,12,33,0.16)] sm:-mt-5 sm:ml-6"
             >
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#1595d3]/15 text-[#1595d3]">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="h-3.5 w-3.5">

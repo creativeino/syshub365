@@ -1,9 +1,11 @@
+import ButtonLabel from "@/components/ButtonLabel";
 import BackLink from "@/components/BackLink";
 import PageHeading from "@/components/PageHeading";
-import ServiceArt from "../ServiceArt";
+import ServiceScene from "./ServiceScene";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { servicesData } from "@/data/services";
+import { getServiceResearch } from "@/data/serviceDetailsResearch";
 
 export function generateStaticParams() {
   return servicesData.map((service) => ({
@@ -31,6 +33,8 @@ export default async function ServiceDetailPage({
     .sort((a, b) => Number(b.category === service.category) - Number(a.category === service.category))
     .slice(0, 6);
 
+  const research = getServiceResearch(service.slug, service.title);
+
   return (
     <div className="min-h-screen bg-[#f4f8fc] text-[#020c21]">
 
@@ -38,11 +42,11 @@ export default async function ServiceDetailPage({
         {/* Ambient Background Glows */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-[#1595d3]/15 blur-3xl"
+          className="pointer-events-none absolute -left-32 top-0 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(21,149,211,0.16)_0%,transparent_70%)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 top-40 h-96 w-96 rounded-full bg-[#7dd3fc]/25 blur-3xl"
+          className="pointer-events-none absolute -right-24 top-28 h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(circle,rgba(125,211,252,0.28)_0%,transparent_70%)]"
         />
 
         <div className="relative mx-auto max-w-6xl">
@@ -54,40 +58,178 @@ export default async function ServiceDetailPage({
                 <PageHeading intro={titleStart} emphasis={titleEnd} />
                 <p>{service.shortDesc}</p>
                 <div className="flex flex-wrap items-center gap-5">
-                  <Link href="/contact" className="service-jump">Discuss your project ↗</Link>
-                  <a className="font-semibold text-sky-800 hover:underline" href="#tech-stack">Tech stack ↓</a>
+                  <Link href={`/contact?service=${service.slug}`} className="hero-button inline-flex"><ButtonLabel arrow>Discuss your project</ButtonLabel></Link>
+                  <a className="hero-button inline-flex" href="#tech-stack"><ButtonLabel>Tech stack ↓</ButtonLabel></a>
                 </div>
               </div>
-              <ServiceArt icon={service.icon} />
+              <ServiceScene slug={service.slug} />
             </section>
             <nav className="service-index" aria-label="Service sections">
-              <a href="#features">Features</a>
+              <a href="#overview">Overview</a>
+              <a href="#features">Capabilities</a>
+              <a href="#challenges">Challenges</a>
+              <a href="#deliverables">Deliverables</a>
               <a href="#approach">Approach</a>
-              <a href="#advantages">Why SysHub365</a>
-              <a href="#tech-stack">Tech stack</a>
+              <a href="#engagement">Engagement</a>
+              <a href="#faq">FAQ</a>
             </nav>
-            <p className="mx-auto max-w-4xl text-base leading-8 text-slate-700">{service.heroDescription}</p>
 
-            {/* Core Features */}
-          <section id="features" className="mt-14">
-            <div className="mb-6">
+            {/* Executive Research Brief & Scope Benchmarks */}
+            <section id="overview" className="mx-auto mt-6 max-w-5xl scroll-mt-28">
+              <div className="glass-surface rounded-3xl p-7 sm:p-9">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1595d3]/15 pb-4">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-[#1595d3]">
+                    Executive Research &amp; Scope Brief
+                  </p>
+                  <span className="rounded-full border border-[#1595d3]/20 bg-white/80 px-3 py-1 text-xs font-semibold text-[#020c21]">
+                    Typical Timeline: {research.engagementTimeline}
+                  </span>
+                </div>
+
+                <p className="mt-5 text-base leading-relaxed text-[#020c21]">
+                  {research.executiveBrief}
+                </p>
+                <p className="mt-3 text-sm leading-relaxed text-[#4d5b77]">
+                  {service.heroDescription}
+                </p>
+
+                <div className="mt-6 grid gap-4 border-t border-[#1595d3]/15 pt-5 md:grid-cols-2">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-[#4d5b77]">
+                      Best Suited For
+                    </p>
+                    <p className="mt-1.5 text-sm font-medium text-[#020c21]">
+                      {research.idealFor}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-[#4d5b77]">
+                      Standards &amp; Benchmarks
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {research.standards.map((std) => (
+                        <span
+                          key={std}
+                          className="rounded-full border border-[#1595d3]/20 bg-white/90 px-3 py-1 text-xs font-semibold text-[#1595d3]"
+                        >
+                          {std}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Detailed Core Capabilities */}
+          <section id="features" className="mt-14 scroll-mt-28">
+            <div className="mb-6 max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-widest text-[#1595d3]">
-                Capabilities
+                Engineering &amp; Domain Depth
               </p>
               <h2 className="mt-1 text-2xl font-light tracking-tight text-[#020c21] sm:text-3xl">
-                Core <strong className="font-semibold">Features.</strong>
+                Core <strong className="font-semibold">Capabilities.</strong>
               </h2>
+              <p className="mt-2 text-sm text-[#4d5b77]">
+                Every capability below is scoped, architected, and tested around real operational edge cases in {service.title.toLowerCase()}.
+              </p>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {service.coreFeatures.map((feature, idx) => (
-                <div
-                  key={feature}
-                  className="glass-surface flex items-center gap-3.5 rounded-2xl p-5 transition hover:border-[#1595d3]/35"
-                >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1595d3]/12 text-xs font-bold text-[#1595d3]">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-                  <span className="text-sm font-semibold text-[#020c21]">{feature}</span>
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {research.capabilities.length > 0
+                ? research.capabilities.map((cap, idx) => (
+                    <div
+                      key={cap.title}
+                      className="glass-surface flex flex-col rounded-2xl p-6 transition hover:border-[#1595d3]/35"
+                    >
+                      <div className="mb-3 flex items-center gap-3">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1595d3]/12 text-xs font-bold text-[#1595d3]">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <h3 className="text-sm font-bold text-[#020c21]">{cap.title}</h3>
+                      </div>
+                      <p className="text-xs leading-relaxed text-[#4d5b77]">{cap.detail}</p>
+                    </div>
+                  ))
+                : service.coreFeatures.map((feature, idx) => (
+                    <div
+                      key={feature}
+                      className="glass-surface flex items-center gap-3.5 rounded-2xl p-5 transition hover:border-[#1595d3]/35"
+                    >
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1595d3]/12 text-xs font-bold text-[#1595d3]">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span className="text-sm font-semibold text-[#020c21]">{feature}</span>
+                    </div>
+                  ))}
+            </div>
+          </section>
+
+          {/* Industry Challenges & Engineering Solutions */}
+          {research.challenges.length > 0 && (
+            <section id="challenges" className="mt-16 scroll-mt-28">
+              <div className="mb-8 max-w-2xl">
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#1595d3]">
+                  Problem Diagnostics
+                </p>
+                <h2 className="mt-1 text-2xl font-light tracking-tight text-[#020c21] sm:text-3xl">
+                  Common Bottlenecks &amp; <strong className="font-semibold">How We Solve Them.</strong>
+                </h2>
+              </div>
+
+              <div className="grid gap-5 md:grid-cols-3">
+                {research.challenges.map((item, idx) => (
+                  <div
+                    key={item.challenge}
+                    className="glass-surface flex flex-col justify-between rounded-3xl p-6"
+                  >
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-rose-600">
+                        Challenge 0{idx + 1}
+                      </span>
+                      <h3 className="mt-2 text-sm font-bold leading-snug text-[#020c21]">
+                        {item.challenge}
+                      </h3>
+                    </div>
+                    <div className="mt-4 border-t border-[#1595d3]/15 pt-4">
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#1595d3]">
+                        SysHub365 Solution
+                      </span>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#4d5b77]">
+                        {item.solution}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Concrete Deliverables & Handover Artifacts */}
+          <section id="deliverables" className="mt-16 scroll-mt-28">
+            <div className="mb-8 max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#1595d3]">
+                Tangible Artifacts &amp; IP Ownership
+              </p>
+              <h2 className="mt-1 text-2xl font-light tracking-tight text-[#020c21] sm:text-3xl">
+                Key <strong className="font-semibold">Deliverables.</strong>
+              </h2>
+              <p className="mt-2 text-sm text-[#4d5b77]">
+                Everything handed over to your team during and at the completion of a {service.title} engagement—with 100% client ownership.
+              </p>
+            </div>
+
+            <div className="grid gap-5 md:grid-cols-2">
+              {research.deliverables.map((del, idx) => (
+                <div key={del.artifact} className="glass-surface rounded-3xl p-6 sm:p-7">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#020c21] text-xs font-bold text-white">
+                      0{idx + 1}
+                    </span>
+                    <h3 className="text-base font-bold text-[#020c21]">{del.artifact}</h3>
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-[#4d5b77]">
+                    {del.description}
+                  </p>
                 </div>
               ))}
             </div>
@@ -127,6 +269,57 @@ export default async function ServiceDetailPage({
                   </div>
                 </article>
               ))}
+            </div>
+          </section>
+
+          {/* Engagement Models */}
+          <section id="engagement" className="mt-16 scroll-mt-28">
+            <div className="mb-8 max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#1595d3]">
+                How We Work Together
+              </p>
+              <h2 className="mt-1 text-2xl font-light tracking-tight text-[#020c21] sm:text-3xl">
+                Engagement <strong className="font-semibold">Models.</strong>
+              </h2>
+              <p className="mt-2 text-sm text-[#4d5b77]">
+                Flexible delivery structures designed around your timeline, internal team, and governance requirements.
+              </p>
+            </div>
+
+            <div className="grid gap-5 md:grid-cols-3">
+              <div className="glass-surface rounded-3xl p-6">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#1595d3]">
+                  Model 01 · Fixed Scope
+                </span>
+                <h3 className="mt-2 text-base font-bold text-[#020c21]">
+                  Milestone-Based Delivery
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#4d5b77]">
+                  Ideal for well-defined {service.title.toLowerCase()} builds, MVPs, and system integrations with a clear budget, timeline, and acceptance criteria.
+                </p>
+              </div>
+              <div className="glass-surface rounded-3xl p-6">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#1595d3]">
+                  Model 02 · Embedded
+                </span>
+                <h3 className="mt-2 text-base font-bold text-[#020c21]">
+                  Dedicated Sprint Team
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#4d5b77]">
+                  Cross-functional engineers, designers, and QA working in 2-week agile sprints alongside your product leads for continuous iteration.
+                </p>
+              </div>
+              <div className="glass-surface rounded-3xl p-6">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#1595d3]">
+                  Model 03 · Retainer
+                </span>
+                <h3 className="mt-2 text-base font-bold text-[#020c21]">
+                  Advisory &amp; Managed SLA
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[#4d5b77]">
+                  Ongoing architecture reviews, performance optimization, security patching, and priority support after your system goes live.
+                </p>
+              </div>
             </div>
           </section>
 
@@ -178,6 +371,27 @@ export default async function ServiceDetailPage({
             </div>
           </section>
 
+          {/* Domain-Specific FAQ */}
+          <section id="faq" className="mt-16 scroll-mt-28">
+            <div className="mb-8 max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#1595d3]">
+                Buyer &amp; Technical Questions
+              </p>
+              <h2 className="mt-1 text-2xl font-light tracking-tight text-[#020c21] sm:text-3xl">
+                Frequently Asked <strong className="font-semibold">Questions.</strong>
+              </h2>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              {research.faqs.map((faq) => (
+                <div key={faq.question} className="glass-surface rounded-2xl p-6">
+                  <h3 className="text-sm font-bold text-[#020c21]">{faq.question}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#4d5b77]">{faq.answer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
           {/* CTA */}
           <section className="mt-16 overflow-hidden rounded-3xl border border-white/80 bg-white/85 p-8 text-center shadow-[0_24px_64px_rgba(28,52,92,0.1)] backdrop-blur-2xl sm:p-12">
             <h2 className="text-2xl font-light tracking-tight text-[#020c21] sm:text-4xl">
@@ -189,16 +403,16 @@ export default async function ServiceDetailPage({
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link
-                href="/contact"
-                className="rounded-full bg-[#020c21] px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-[#1595d3]"
+                href={`/contact?service=${service.slug}`}
+                className="hero-button inline-flex"
               >
-                Start Your Project
+                <ButtonLabel>Start Your Project</ButtonLabel>
               </Link>
               <Link
                 href="/services"
-                className="rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-[#020c21] transition hover:border-[#1595d3]/40 hover:text-[#1595d3]"
+                className="hero-button inline-flex"
               >
-                View All Services
+                <ButtonLabel>View All Services</ButtonLabel>
               </Link>
             </div>
           </section>
@@ -227,20 +441,9 @@ export default async function ServiceDetailPage({
                     <div className="mt-auto pt-5">
                       <Link
                         href={`/services/${rel.slug}`}
-                        className="group/btn relative isolate inline-flex items-center justify-center overflow-hidden rounded-full border border-[#1595d3]/25 bg-white/80 px-4 py-2 text-xs font-semibold text-[#231f20] shadow-sm transition-all duration-300 hover:border-transparent hover:text-white hover:shadow-[0_10px_24px_rgba(2,12,33,0.28)]"
+                        className="hero-button hero-button-small inline-flex"
                       >
-                        <span
-                          aria-hidden="true"
-                          className="absolute left-1/2 top-1/2 z-0 h-0 w-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-[#020c21] to-[#1595d3] transition-all duration-400 ease-out group-hover/btn:h-60 group-hover/btn:w-60"
-                        />
-                        <span className="relative z-10 inline-flex h-4 items-center justify-center overflow-hidden">
-                          <span className="inline-flex items-center gap-1.5 transition-transform duration-300 ease-out group-hover/btn:-translate-y-full">
-                            Explore More <span aria-hidden="true">↗</span>
-                          </span>
-                          <span className="absolute left-0 top-full inline-flex items-center gap-1.5 transition-transform duration-300 ease-out group-hover/btn:-translate-y-full">
-                            Explore More <span aria-hidden="true">↗</span>
-                          </span>
-                        </span>
+                        <ButtonLabel arrow>Explore More</ButtonLabel>
                       </Link>
                     </div>
                   </div>

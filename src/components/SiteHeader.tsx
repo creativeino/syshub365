@@ -1,8 +1,9 @@
 "use client";
 
+import ButtonLabel from "@/components/ButtonLabel";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const serviceLinks = [
   { name: "Enterprise Web Systems", slug: "web-development" },
@@ -36,6 +37,13 @@ export default function SiteHeader() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
 
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setMobileNavOpen(false);
+    setMobileServicesOpen(false);
+  }
+
   const headerRef = useRef<HTMLElement | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
   const navBarRef = useRef<HTMLDivElement | null>(null);
@@ -44,7 +52,7 @@ export default function SiteHeader() {
   const navActiveRef = useRef(-1);
   const navHoverRef = useRef(false);
 
-  const placeNavPill = (el: HTMLElement) => {
+  const placeNavPill = useCallback((el: HTMLElement) => {
     const nav = navRef.current;
     const pill = navPillRef.current;
     if (!nav || !pill) return;
@@ -53,9 +61,9 @@ export default function SiteHeader() {
     pill.style.left = `${rect.left - navRect.left - nav.clientLeft}px`;
     pill.style.width = `${rect.width}px`;
     pill.style.opacity = "1";
-  };
+  }, []);
 
-  const syncNavPill = () => {
+  const syncNavPill = useCallback(() => {
     const nav = navRef.current;
     const pill = navPillRef.current;
     if (!nav || !pill) return;
@@ -66,7 +74,7 @@ export default function SiteHeader() {
       return;
     }
     placeNavPill(el);
-  };
+  }, [placeNavPill]);
 
   const handleNavEnter = (e: React.MouseEvent<HTMLAnchorElement> | React.FocusEvent<HTMLAnchorElement>) => {
     navHoverRef.current = true;
@@ -90,9 +98,7 @@ export default function SiteHeader() {
     const idx = primaryNav.findIndex((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
     navActiveRef.current = idx;
     if (!navHoverRef.current) syncNavPill();
-    setMobileNavOpen(false);
-    setMobileServicesOpen(false);
-  }, [pathname]);
+  }, [pathname, syncNavPill]);
 
   useEffect(() => {
     const header = headerRef.current;
@@ -124,7 +130,7 @@ export default function SiteHeader() {
       window.removeEventListener("resize", onResize);
       if (raf) window.cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [syncNavPill]);
 
   return (
     <header
@@ -136,7 +142,7 @@ export default function SiteHeader() {
         <div
           ref={navBarRef}
           onMouseMove={handleNavPointerMove}
-          className="nav-bar pointer-events-auto relative flex items-center justify-between gap-3 rounded-full border border-white/70 bg-white/70 px-4 py-3 shadow-[0_18px_44px_rgba(28,52,92,0.14)] backdrop-blur-2xl sm:px-6"
+          className="nav-bar pointer-events-auto relative flex items-center justify-between gap-3 rounded-full border border-white/75 bg-white/62 px-4 py-3 shadow-[0_18px_44px_rgba(28,52,92,0.14)] backdrop-blur-md sm:px-6"
         >
           <span aria-hidden="true" className="nav-spotlight" />
           <span
@@ -154,7 +160,7 @@ export default function SiteHeader() {
           <nav
             ref={navRef}
             onMouseLeave={handleNavLeave}
-            className="relative z-10 hidden items-center gap-0.5 rounded-full border border-white/50 bg-white/35 p-1 backdrop-blur md:flex"
+            className="relative z-10 hidden items-center gap-0.5 rounded-full border border-white/60 bg-white/55 p-1 md:flex"
             aria-label="Primary"
           >
             <span ref={navPillRef} aria-hidden="true" className="nav-pill" />
@@ -185,10 +191,10 @@ export default function SiteHeader() {
                 </Link>
                 {link.label === "Services" && (
                   <div className="invisible absolute left-0 top-full z-50 w-[min(560px,calc(100vw-2rem))] translate-y-2 scale-[0.96] pt-3 opacity-0 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:visible group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:opacity-100 xl:left-1/2 xl:-translate-x-1/2">
-                    <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white p-2 shadow-[0_24px_60px_rgba(28,52,92,0.18)] backdrop-blur-2xl">
+                    <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white p-2 shadow-[0_24px_60px_rgba(28,52,92,0.18)]">
                       <span
                         aria-hidden="true"
-                        className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-[#1595d3]/25 blur-3xl"
+                        className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-[radial-gradient(circle,rgba(21,149,211,0.22)_0%,transparent_70%)]"
                       />
                       <div className="flex items-center justify-between px-3 pb-2 pt-2">
                         <span className="text-[10px] font-bold uppercase tracking-widest text-[#1595d3]">
@@ -229,9 +235,9 @@ export default function SiteHeader() {
                       </div>
                       <Link
                         href="/contact"
-                        className="group/cta mt-2 flex items-center justify-between rounded-2xl bg-[#020c21] px-4 py-3 text-xs font-semibold text-white transition-all duration-300 hover:bg-[#0b1526]"
+                        className="hero-button inline-flex mt-2 w-full"
                       >
-                        Not sure where to start? Talk to us
+                        <ButtonLabel>Not sure where to start? Talk to us
                         <svg
                           viewBox="0 0 24 24"
                           fill="none"
@@ -244,7 +250,7 @@ export default function SiteHeader() {
                         >
                           <path d="M5 12h14" />
                           <path d="m13 5 7 7-7 7" />
-                        </svg>
+                        </svg></ButtonLabel>
                       </Link>
                     </div>
                   </div>
@@ -256,33 +262,9 @@ export default function SiteHeader() {
           <div className="relative z-10 flex items-center gap-2">
             <Link
               href="/contact"
-              className="group relative hidden items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-[#020c21] to-[#1595d3] px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_10px_26px_rgba(21,149,211,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(21,149,211,0.45)] active:scale-[0.97] sm:inline-flex"
+              className="hero-button hero-button-small hidden sm:inline-flex"
             >
-              <span
-                aria-hidden="true"
-                className="absolute left-1/2 top-1/2 -z-10 h-0 w-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-[#231f20] to-[#1595d3] transition-all duration-400 ease-out group-hover:h-80 group-hover:w-80"
-              />
-              <span className="relative inline-flex h-4 items-center justify-center overflow-hidden">
-                <span className="transition-transform duration-300 ease-out group-hover:-translate-y-full">
-                  Contact Us
-                </span>
-                <span className="absolute left-0 top-full transition-transform duration-300 ease-out group-hover:-translate-y-full">
-                  Contact Us
-                </span>
-              </span>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                aria-hidden="true"
-              >
-                <path d="M7 17 17 7" />
-                <path d="M7 7h10v10" />
-              </svg>
+              <ButtonLabel arrow>Contact Us</ButtonLabel>
             </Link>
 
             <button
@@ -317,17 +299,17 @@ export default function SiteHeader() {
               setMobileNavOpen(false);
               setMobileServicesOpen(false);
             }}
-            className="fixed inset-0 -z-10 bg-[#020c21]/25 backdrop-blur-[2px] md:hidden"
+            className="fixed inset-0 -z-10 bg-[#020c21]/30 md:hidden"
           />
         )}
 
         <div
           aria-hidden={!mobileNavOpen}
-          className={`nav-mobile-panel mt-2.5 overflow-hidden rounded-3xl border border-white/75 bg-white/95 shadow-[0_24px_60px_rgba(28,52,92,0.22)] backdrop-blur-2xl md:hidden ${
+          className={`nav-mobile-panel mt-2.5 overflow-hidden rounded-3xl border border-white/75 bg-white/95 shadow-[0_24px_60px_rgba(28,52,92,0.22)] md:hidden ${
             mobileNavOpen ? "is-open" : ""
           }`}
         >
-          <nav className="flex max-h-[calc(100vh-7rem)] flex-col gap-1 overflow-y-auto p-3" aria-label="Mobile">
+          <nav data-lenis-prevent className="flex max-h-[calc(100vh-7rem)] flex-col gap-1 overflow-y-auto p-3" aria-label="Mobile">
             {mobileNav.map((link, linkIndex) =>
               link.label === "Services" ? (
                 <div key={link.label} className="flex flex-col">

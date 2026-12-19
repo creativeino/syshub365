@@ -1,3 +1,4 @@
+import ButtonLabel from "@/components/ButtonLabel";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -162,8 +163,8 @@ export default function TestimonialsSection() {
       <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#1595d3]">Client Success</p>
-          <h2 className="mb-3 text-3xl font-light tracking-tight text-[#020c21] sm:text-4xl">
-            Don&apos;t Just Take Our <strong className="font-semibold">Word For It.</strong>
+          <h2 className="mb-3 text-3xl font-medium tracking-tight text-[#020c21] sm:text-4xl">
+            Don&apos;t Just Take Our <strong className="font-extrabold">Word For It.</strong>
           </h2>
           <p className="text-base leading-relaxed text-[#4d5b77]">
             Real feedback from the teams we build with, from the first sprint to global launch.
@@ -197,17 +198,17 @@ export default function TestimonialsSection() {
         ))}
       </div>
 
-      <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl border border-white/60 bg-white/45 px-6 py-4 backdrop-blur-md sm:flex-row">
+      <div className="glass-surface mt-8 flex flex-col items-center justify-between gap-4 rounded-2xl px-6 py-4 sm:flex-row">
         <p className="text-sm text-[#4d5b77]">
           <strong className="font-semibold text-[#231f20]">Building something similar?</strong> Talk to the team behind
           these builds.
         </p>
         <Link
           href="/contact"
-          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#231f20] px-5 py-2.5 text-xs font-semibold text-white shadow-md transition hover:bg-[#1595d3]"
+          className="hero-button inline-flex"
         >
-          Start a Project
-          <span aria-hidden="true">&rarr;</span>
+          <ButtonLabel>Start a Project
+          <span aria-hidden="true">&rarr;</span></ButtonLabel>
         </Link>
       </div>
     </section>

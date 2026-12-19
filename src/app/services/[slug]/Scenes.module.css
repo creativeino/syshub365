@@ -1,0 +1,25 @@
+@media (prefers-reduced-motion: no-preference) {
+  .pointer { animation: click 5s ease-in-out infinite; }
+  .sweep { animation: sweep 5s ease-in-out infinite; }
+  .beat { animation: beat 2s ease-out infinite; }
+  .beat, .wave { transform-box: fill-box; transform-origin: center; }
+  .wave { animation: wave 3s ease-out infinite; }
+  .key { animation: unlock 5s cubic-bezier(.5,0,.2,1) infinite; }
+  .pencil { animation: sketch 6s ease-in-out infinite; }
+  .packet { animation: pack 5s ease-in-out infinite; }
+}
+@keyframes click {
+  40%, 54% { transform: translate(-124px,-68px); }
+  45% { transform: translate(-121px,-65px); }
+  80% { transform: translate(-15px,28px); }
+}
+@keyframes sweep { 50% { transform: translateY(172px); } }
+@keyframes beat { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.15); } }
+@keyframes wave { from { opacity: 1; transform: scale(.5); } to { opacity: 0; transform: scale(1.5); } }
+@keyframes unlock { 0%, 100% { transform: translate(60px,20px); } 45%, 65% { transform: none; } }
+@keyframes sketch {
+  0%, 8%, 100% { transform: translate(-144px, 70px); }
+  28% { transform: translate(-96px,-28px); }
+  48%, 85% { transform: none; }
+}
+@keyframes pack { 0%,100% { transform: translateY(-36px) rotate(-5deg); } 34%,82% { transform: none; } }

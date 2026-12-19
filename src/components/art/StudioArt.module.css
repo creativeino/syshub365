@@ -1,0 +1,35 @@
+.hero {
+  max-width: 650px;
+  background: radial-gradient(ellipse, #7ad7ff70, transparent 71%);
+}
+.float, .drift { filter: drop-shadow(0 15px 11px #00266133); }
+@media (prefers-reduced-motion: no-preference) {
+  .enter { animation: assemble .9s cubic-bezier(.15,.7,.25,1) both; transform-origin: 300px 350px; }
+  .float { animation: hoverUp 5s ease-in-out infinite; }
+  .drift { animation: hoverUp 5.9s ease-in-out -2.6s infinite; }
+  .pulse { animation: pulse 3s ease-in-out infinite; }
+  .star { animation: glint 4s ease-in-out infinite; }
+  .flow { animation: send 3.25s linear infinite; }
+  .spin { animation: spin 15s linear infinite; }
+  .draw, .type { stroke-dasharray: 100; animation: trace 6s ease-in-out infinite; }
+  .type { animation-name: type; }
+  .bar { transform-box: fill-box; transform-origin: center bottom; animation: grow 3s ease-in-out infinite; }
+}
+@keyframes assemble {
+  from { opacity: 0; transform: translateY(26px) scale(.92); }
+}
+@keyframes hoverUp { 50% { transform: translateY(-13px); } }
+@keyframes pulse { 50% { opacity: .38; } }
+@keyframes glint { 50% { opacity: .25; transform: rotate(90deg) scale(.5); } }
+@keyframes send { to { stroke-dashoffset: -100; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes trace {
+  0%, 8% { stroke-dashoffset: 100; }
+  48%, 86% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -100; }
+}
+@keyframes type {
+  0%, 100% { stroke-dashoffset: 95; }
+  15%, 78% { stroke-dashoffset: 0; }
+}
+@keyframes grow { 50% { transform: scaleY(.52); } }

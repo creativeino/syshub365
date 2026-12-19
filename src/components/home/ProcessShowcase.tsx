@@ -1,5 +1,6 @@
 "use client";
 
+import ButtonLabel from "@/components/ButtonLabel";
 import { useState } from "react";
 
 interface ProcessPhase {
@@ -287,8 +288,8 @@ export default function ProcessShowcase() {
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#1595d3]">
             Process &amp; Methodology
           </p>
-          <h2 className="mb-3 text-3xl font-light tracking-tight text-[#020c21] sm:text-4xl">
-            How We Execute <strong className="font-semibold">Every Build.</strong>
+          <h2 className="mb-3 text-3xl font-medium tracking-tight text-[#020c21] sm:text-4xl">
+            How We Execute <strong className="font-extrabold">Every Build.</strong>
           </h2>
           <p className="text-base leading-relaxed text-[#4d5b77]">
             Pick a service to see the exact phases we run, from discovery to launch.
@@ -304,11 +305,8 @@ export default function ProcessShowcase() {
                 setActiveProcess(svc);
                 setActivePhase(0);
               }}
-              className={`cursor-pointer rounded-full px-4 py-2.5 text-xs font-semibold tracking-wide transition-all duration-300 ${
-                activeProcess === svc
-                  ? "bg-[#020c21] text-white shadow-[0_8px_20px_rgba(2,12,33,0.22)]"
-                  : "glass-surface text-[#231f20] hover:border-[#1595d3]/50 hover:text-[#1595d3]"
-              }`}
+              aria-pressed={activeProcess === svc}
+              className="hero-button hero-button-small inline-flex"
             >
               {svc}
             </button>
@@ -325,11 +323,11 @@ export default function ProcessShowcase() {
           />
           <div
             aria-hidden="true"
-            className="iso-pulse-glow pointer-events-none absolute h-40 w-40 translate-x-24 -translate-y-20 rounded-full bg-[#7dd3fc]/25 blur-3xl"
+            className="iso-pulse-glow pointer-events-none absolute h-64 w-64 translate-x-24 -translate-y-20 rounded-full bg-[radial-gradient(circle,rgba(125,211,252,0.32)_0%,transparent_70%)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-10 h-10 w-64 rounded-[100%] bg-[#020c21]/15 blur-2xl sm:w-80"
+            className="pointer-events-none absolute bottom-10 h-14 w-72 rounded-[100%] bg-[radial-gradient(ellipse,rgba(2,12,33,0.16)_0%,transparent_72%)] sm:w-96"
           />
           <div className="relative h-[260px] w-[310px] [transform-style:preserve-3d] [transform:rotateX(52deg)_rotateZ(-36deg)] sm:h-[310px] sm:w-[390px]">
             {phases.map((step, idx) => {
@@ -355,8 +353,8 @@ export default function ProcessShowcase() {
                     isHovered
                       ? "border-[#1595d3] bg-gradient-to-br from-[#020c21] via-[#0b2545] to-[#1595d3] text-white shadow-[-20px_26px_52px_rgba(21,149,211,0.42)]"
                       : isActive
-                        ? "border-[#1595d3]/60 bg-gradient-to-br from-[#f4f9fd]/95 via-[#e6f3fb]/90 to-[#d5ecfa]/90 text-[#020c21] shadow-[-18px_24px_46px_rgba(21,149,211,0.22)] backdrop-blur-md ring-1 ring-[#1595d3]/25"
-                        : "border-[#1595d3]/30 bg-gradient-to-br from-white/70 via-[#eaf4fb]/75 to-[#dceefa]/80 text-[#020c21] shadow-[-12px_16px_30px_rgba(28,52,92,0.12)] backdrop-blur-md"
+                        ? "border-[#1595d3]/60 bg-gradient-to-br from-[#f4f9fd]/58 via-[#e6f3fb]/48 to-[#d5ecfa]/52 text-[#020c21] shadow-[-18px_24px_46px_rgba(21,149,211,0.22)] backdrop-blur-sm ring-1 ring-[#1595d3]/25"
+                        : "border-[#1595d3]/30 bg-gradient-to-br from-white/38 via-[#eaf4fb]/32 to-[#dceefa]/36 text-[#020c21] shadow-[-12px_16px_30px_rgba(28,52,92,0.12)] backdrop-blur-sm"
                   }`}
                 >
                   <span
@@ -379,8 +377,12 @@ export default function ProcessShowcase() {
                   />
                   <span
                     aria-hidden="true"
-                    className={`pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full blur-2xl transition-all duration-500 ${
-                      isHovered ? "bg-[#7dd3fc]/30" : isActive ? "bg-[#1595d3]/25" : "bg-[#1595d3]/10"
+                    className={`pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full transition-opacity duration-500 ${
+                      isHovered
+                        ? "bg-[radial-gradient(circle,rgba(125,211,252,0.34)_0%,transparent_70%)] opacity-100"
+                        : isActive
+                          ? "bg-[radial-gradient(circle,rgba(21,149,211,0.24)_0%,transparent_70%)] opacity-100"
+                          : "bg-[radial-gradient(circle,rgba(21,149,211,0.12)_0%,transparent_70%)] opacity-80"
                     }`}
                   />
 
@@ -542,9 +544,9 @@ export default function ProcessShowcase() {
               <button
                 type="button"
                 onClick={() => setActivePhase((prev) => (prev - 1 + phases.length) % phases.length)}
-                className="group glass-surface inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/60 px-5 py-2.5 text-xs font-semibold text-[#231f20] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#1595d3]/60 hover:text-[#1595d3] hover:shadow-[0_10px_24px_rgba(21,149,211,0.16)]"
+                className="hero-button hero-button-small inline-flex"
               >
-                <svg
+                <ButtonLabel><svg
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -554,15 +556,15 @@ export default function ProcessShowcase() {
                 >
                   <path d="M15 18l-6-6 6-6" />
                 </svg>
-                Previous
+                Previous</ButtonLabel>
               </button>
 
               <button
                 type="button"
                 onClick={() => setActivePhase((prev) => (prev + 1) % phases.length)}
-                className="group inline-flex cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#020c21] to-[#1595d3] px-6 py-2.5 text-xs font-semibold text-white shadow-[0_10px_24px_rgba(21,149,211,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(21,149,211,0.4)]"
+                className="hero-button hero-button-small inline-flex"
               >
-                Next
+                <ButtonLabel>Next
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -572,7 +574,7 @@ export default function ProcessShowcase() {
                   aria-hidden="true"
                 >
                   <path d="M9 18l6-6-6-6" />
-                </svg>
+                </svg></ButtonLabel>
               </button>
 
               <span className="ml-auto text-xs font-semibold tracking-wider text-[#4d5b77]">

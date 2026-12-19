@@ -11,10 +11,7 @@
   width: 100%;
   height: auto;
   overflow: visible;
-  filter: drop-shadow(0 22px 28px rgba(7, 50, 95, 0.16));
-  transform: rotateX(var(--nf-rx, 0deg)) rotateY(var(--nf-ry, 0deg));
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
+  filter: drop-shadow(0 22px 26px rgba(7, 50, 95, 0.14));
 }
 
 .floatCard {
@@ -22,6 +19,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .tracker { animation: track 8s linear infinite; }
+  .floatB rect { animation: diagnostic 2s ease-in-out infinite alternate; }
+  .floatB rect:nth-of-type(even) { animation-delay: -1s; }
   .floatA {
     animation: nf-bob 5.4s ease-in-out infinite;
   }
@@ -66,6 +66,9 @@
     animation: nf-blink 1.6s ease-in-out infinite;
   }
 }
+
+@keyframes track { to { stroke-dashoffset: -100; } }
+@keyframes diagnostic { 50% { opacity: .72; } }
 
 @keyframes nf-bob {
   0%,

@@ -1,5 +1,6 @@
 "use client";
 
+import ButtonLabel from "@/components/ButtonLabel";
 import { useState } from "react";
 import styles from "./Contact.module.css";
 
@@ -28,7 +29,7 @@ export default function InquiryForm() {
       }
     }}>
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight">Project inquiry</h2>
+        <h2 className="text-2xl font-bold tracking-tight">Project inquiry</h2>
         <p className="mt-1 text-sm text-slate-600">Choose where to review and send your brief.</p>
       </div>
       <div role="group" aria-label="Send via" className={styles.switch}>
@@ -61,7 +62,7 @@ export default function InquiryForm() {
         <textarea name="message" required maxLength={1200} value={message} rows={4} onChange={e => setMessage(e.target.value)} placeholder="What are you building, who will use it, and how can we help?" />
         <span className="text-right text-xs font-normal text-slate-500">{message.length} / 1,200</span>
       </label>
-      <button className={styles.send} disabled={message.length > 0 && !message.trim()} type="submit">Continue to {channel} <span aria-hidden="true">↗</span></button>
+      <button className="hero-button inline-flex" disabled={message.length > 0 && !message.trim()} type="submit"><ButtonLabel arrow>Continue to {channel}</ButtonLabel></button>
       <p role="status" className="text-center text-sm text-slate-600">
         {opened ? <>Send the draft in your app. If it didn’t open, contact <a className="underline" href="mailto:hello@syshub365.com">hello@syshub365.com</a>.</> : "You’ll review the message before sending it."}
       </p>

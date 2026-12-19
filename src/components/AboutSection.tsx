@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Parallax from "./Parallax";
 
 export default function AboutSection({ animate = false }: { animate?: boolean }) {
   return (
@@ -6,32 +7,40 @@ export default function AboutSection({ animate = false }: { animate?: boolean })
       <div className="grid items-center gap-10 lg:grid-cols-12">
         <div className="group relative lg:col-span-5">
           <div className="relative h-[420px] overflow-hidden rounded-3xl">
-            <Image
-              src="/about-team.jpg"
-              alt="SYSHUB365 Engineering Team"
-              fill
-              sizes="(max-width: 1024px) 100vw, 480px"
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-            />
+            <Parallax speed={animate ? 52 : undefined} className="absolute -inset-6">
+              <Image
+                src="/about-team.jpg"
+                alt="SYSHUB365 Engineering Team"
+                fill
+                sizes="(max-width: 1024px) 100vw, 480px"
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              />
+            </Parallax>
           </div>
-          <div className="glass-surface float-card absolute left-4 top-4 flex items-center gap-2.5 rounded-2xl px-4 py-3 transition-transform duration-300 hover:scale-105">
+          <Parallax
+            speed={animate ? -44 : undefined}
+            className="glass-surface float-card absolute left-4 top-4 flex items-center gap-2.5 rounded-2xl px-4 py-3 transition-transform duration-300 hover:scale-105"
+          >
             <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#1595d3]" />
             <div>
               <p className="text-sm font-semibold text-[#020c21]">150+ Projects</p>
               <p className="text-xs text-[#4d5b77]">Delivered Globally</p>
             </div>
-          </div>
-          <div className="glass-surface float-card-delayed absolute bottom-4 right-4 rounded-2xl px-4 py-3 transition-transform duration-300 hover:scale-105">
+          </Parallax>
+          <Parallax
+            speed={animate ? 58 : undefined}
+            className="glass-surface float-card-delayed absolute bottom-4 right-4 rounded-2xl px-4 py-3 transition-transform duration-300 hover:scale-105"
+          >
             <p className="text-sm font-semibold text-[#020c21]">Top 1% Talent</p>
             <p className="text-xs text-[#4d5b77]">99% Client Satisfaction</p>
-          </div>
+          </Parallax>
         </div>
 
         <div className="lg:col-span-7">
           <div className="mb-8">
             <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#1595d3]">About Us</p>
-            <h2 className="mb-3 text-3xl font-light tracking-tight text-[#020c21] sm:text-4xl">
-              Your Dedicated <strong className="font-semibold">Technical Partners.</strong>
+            <h2 className="mb-3 text-3xl font-medium tracking-tight text-[#020c21] sm:text-4xl">
+              Your Dedicated <strong className="font-extrabold">Technical Partners.</strong>
             </h2>
             <p className="text-base leading-relaxed text-[#4d5b77]">
               Our engineers, designers and AI specialists work alongside your team. We start by understanding your customers, your goals and the problems you want to solve.

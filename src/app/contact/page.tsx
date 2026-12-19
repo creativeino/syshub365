@@ -1,3 +1,4 @@
+import ButtonLabel from "@/components/ButtonLabel";
 import BackLink from "@/components/BackLink";
 import PageHeading from "@/components/PageHeading";
 import ContactSection from "@/components/ContactSection";
@@ -17,7 +18,7 @@ export default function ContactPage() {
           <div className="mb-5 max-w-md">
             <p className="mb-4 leading-7 text-slate-600">Talk to our Karachi team about your idea, your timeline or an existing product that needs attention.</p>
             <div className="flex flex-wrap items-center gap-5">
-              <a href="#brief" className="service-jump">Write a brief ↓</a>
+              <a href="#brief" className="hero-button inline-flex"><ButtonLabel>Write a brief ↓</ButtonLabel></a>
               <a href="tel:+923356660365" className="font-semibold text-sky-800 hover:underline">+92 335 6660365</a>
             </div>
           </div>

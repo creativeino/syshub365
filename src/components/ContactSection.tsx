@@ -9,7 +9,7 @@ export default function ContactSection({ standalone = false }: { standalone?: bo
       {!standalone && (
         <div className="mb-8 text-center">
           <p className="service-kicker mb-3">Contact us</p>
-          <h2 className="text-3xl font-light tracking-tight sm:text-4xl">Tell us about <strong className="font-semibold">your project.</strong></h2>
+          <h2 className="text-3xl font-medium tracking-tight sm:text-4xl">Tell us about <strong className="font-extrabold">your project.</strong></h2>
           <p className="mt-3 text-slate-600">Call our team in Karachi or share a brief by email or WhatsApp.</p>
         </div>
       )}

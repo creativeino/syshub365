@@ -1,8 +1,9 @@
 "use client";
 
+import ButtonLabel from "@/components/ButtonLabel";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface ProjectItem {
   title: string;
@@ -161,6 +162,8 @@ export default function ProjectsCarousel() {
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [isCarouselPaused, setIsCarouselPaused] = useState(false);
   const [selectedProjectIndex, setSelectedProjectIndex] = useState<number | null>(null);
+  const dragStartXRef = useRef<number | null>(null);
+  const didSwipeRef = useRef(false);
 
   const safeIndex = projects.length > 0 ? carouselIndex % projects.length : 0;
   const activeModalProject = selectedProjectIndex !== null ? projects[selectedProjectIndex] : null;
@@ -199,8 +202,8 @@ export default function ProjectsCarousel() {
       <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-[#1595d3]">Our Work</p>
-          <h2 className="mb-3 text-3xl font-light tracking-tight text-[#020c21] sm:text-4xl">
-            Featured <strong className="font-semibold">Projects.</strong>
+          <h2 className="mb-3 text-3xl font-medium tracking-tight text-[#020c21] sm:text-4xl">
+            Featured <strong className="font-extrabold">Projects.</strong>
           </h2>
           <p className="text-base leading-relaxed text-[#4d5b77]">
             Scalable web applications, AI platforms, and enterprise ecosystems engineered for fintech, healthcare,
@@ -212,27 +215,16 @@ export default function ProjectsCarousel() {
           <button
             type="button"
             onClick={() => setShowAllProjects(true)}
-            className="glass-surface inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1595d3]/25 px-5 py-3 text-xs font-semibold text-[#231f20] transition hover:border-[#1595d3] hover:text-[#1595d3]"
+            className="hero-button inline-flex"
           >
-            Quick Grid ({projects.length})
+            <ButtonLabel>Quick Grid ({projects.length})</ButtonLabel>
           </button>
 
           <Link
             href="/projects"
-            className="group relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[#1595d3]/30 bg-white/75 px-7 py-3 text-sm font-semibold text-[#231f20] shadow-[0_8px_24px_rgba(21,149,211,0.12)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[#1595d3] hover:text-white hover:shadow-[0_14px_34px_rgba(21,149,211,0.38)]"
+            className="hero-button inline-flex"
           >
-            <span
-              aria-hidden="true"
-              className="absolute left-1/2 top-1/2 -z-10 h-0 w-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-[#231f20] to-[#1595d3] transition-all duration-400 ease-out group-hover:h-60 group-hover:w-60"
-            />
-            <span className="relative inline-flex h-5 items-center justify-center overflow-hidden">
-              <span className="transition-transform duration-300 ease-out group-hover:-translate-y-full">
-                View All Projects
-              </span>
-              <span className="absolute left-0 top-full transition-transform duration-300 ease-out group-hover:-translate-y-full">
-                View All Projects
-              </span>
-            </span>
+            <ButtonLabel arrow>View All Projects</ButtonLabel>
           </Link>
         </div>
       </div>
@@ -244,11 +236,32 @@ export default function ProjectsCarousel() {
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1595d3]/20 blur-3xl sm:h-96 sm:w-96"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[28rem] w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(21,149,211,0.2)_0%,transparent_70%)] sm:h-[36rem] sm:w-[36rem]"
         />
         <div
-          className="relative mx-auto flex h-[430px] w-full items-center justify-center overflow-hidden sm:h-[450px]"
+          className="relative mx-auto flex h-[430px] w-full select-none items-center justify-center overflow-hidden sm:h-[450px] [touch-action:pan-y] cursor-grab active:cursor-grabbing"
           style={{ perspective: "1200px" }}
+          onPointerDown={(e) => {
+            dragStartXRef.current = e.clientX;
+            didSwipeRef.current = false;
+          }}
+          onPointerUp={(e) => {
+            if (dragStartXRef.current === null) return;
+            const delta = e.clientX - dragStartXRef.current;
+            dragStartXRef.current = null;
+            if (Math.abs(delta) > 45) {
+              didSwipeRef.current = true;
+              setCarouselIndex((prev) =>
+                delta < 0 ? (prev + 1) % projects.length : (prev - 1 + projects.length) % projects.length
+              );
+            }
+          }}
+          onPointerLeave={() => {
+            dragStartXRef.current = null;
+          }}
+          onPointerCancel={() => {
+            dragStartXRef.current = null;
+          }}
         >
           {projects.map((proj, idx) => {
             const len = projects.length;
@@ -266,6 +279,10 @@ export default function ProjectsCarousel() {
                 role="button"
                 tabIndex={isCenter ? 0 : -1}
                 onClick={() => {
+                  if (didSwipeRef.current) {
+                    didSwipeRef.current = false;
+                    return;
+                  }
                   if (isCenter) setSelectedProjectIndex(idx);
                   else setCarouselIndex(idx);
                 }}
@@ -288,7 +305,7 @@ export default function ProjectsCarousel() {
                 }`}
               >
                 <div
-                  className={`glass-surface mask-inner-round flex h-full flex-col overflow-hidden border bg-white/85 backdrop-blur-xl ${
+                  className={`glass-surface mask-inner-round flex h-full flex-col overflow-hidden border bg-white/48 ${
                     isCenter
                       ? "border-[#1595d3]/45 shadow-[0_28px_70px_rgba(21,149,211,0.22)]"
                       : "border-white/60 shadow-[0_14px_34px_rgba(28,52,92,0.12)]"
@@ -388,34 +405,34 @@ export default function ProjectsCarousel() {
                 type="button"
                 aria-label={isCarouselPaused ? "Resume auto-play" : "Pause auto-play"}
                 onClick={() => setIsCarouselPaused((prev) => !prev)}
-                className="glass-surface flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-white/60 px-3.5 text-[11px] font-semibold text-[#231f20] transition hover:border-[#1595d3] hover:text-[#1595d3]"
+                className="hero-button hero-button-small inline-flex"
               >
-                <span
+                <ButtonLabel><span
                   className={`h-1.5 w-1.5 rounded-full ${
                     isCarouselPaused ? "bg-[#4d5b77]" : "animate-pulse bg-[#1595d3]"
                   }`}
                 />
-                {isCarouselPaused ? "Paused" : "Auto"}
+                {isCarouselPaused ? "Paused" : "Auto"}</ButtonLabel>
               </button>
               <button
                 type="button"
                 aria-label="Previous project"
                 onClick={() => setCarouselIndex((safeIndex - 1 + projects.length) % projects.length)}
-                className="glass-surface flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/60 text-[#231f20] transition hover:border-[#1595d3] hover:text-[#1595d3]"
+                className="hero-button hero-button-small hero-button-icon inline-flex"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+                <ButtonLabel><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
                   <path d="M15 18l-6-6 6-6" />
-                </svg>
+                </svg></ButtonLabel>
               </button>
               <button
                 type="button"
                 aria-label="Next project"
                 onClick={() => setCarouselIndex((safeIndex + 1) % projects.length)}
-                className="glass-surface flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/60 text-[#231f20] transition hover:border-[#1595d3] hover:text-[#1595d3]"
+                className="hero-button hero-button-small hero-button-icon inline-flex"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+                <ButtonLabel><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
                   <path d="M9 18l6-6-6-6" />
-                </svg>
+                </svg></ButtonLabel>
               </button>
             </div>
           </div>
@@ -425,21 +442,22 @@ export default function ProjectsCarousel() {
       {/* All Projects Grid Overlay */}
       {showAllProjects && (
         <div
+          data-lenis-prevent
           role="dialog"
           aria-modal="true"
           aria-label="All Projects"
-          className="fixed inset-0 z-50 overflow-y-auto bg-[#020c21]/70 p-4 backdrop-blur-md"
+          className="modal-backdrop-in fixed inset-0 z-50 overflow-y-auto bg-[#020c21]/72 p-4 backdrop-blur-sm"
           onClick={() => setShowAllProjects(false)}
         >
           <div
-            className="mx-auto my-6 w-full max-w-6xl rounded-3xl border border-white/40 bg-[#e6edf6]/95 p-6 text-[#231f20] shadow-[0_32px_80px_rgba(2,12,33,0.45)] backdrop-blur-2xl sm:p-8"
+            className="modal-panel-in mx-auto my-6 w-full max-w-6xl rounded-3xl border border-white/40 bg-[#e6edf6]/96 p-6 text-[#231f20] shadow-[0_32px_80px_rgba(2,12,33,0.45)] sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-6 flex items-start justify-between gap-4">
               <div>
                 <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-[#1595d3]">Our Work</p>
-                <h3 className="text-2xl font-light tracking-tight sm:text-3xl">
-                  All <strong className="font-semibold">Projects.</strong>
+                <h3 className="text-2xl font-medium tracking-tight sm:text-3xl">
+                  All <strong className="font-extrabold">Projects.</strong>
                 </h3>
                 <p className="mt-1 text-sm text-[#4d5b77]">
                   {projects.length} delivered engagements across fintech, healthcare, e-commerce and SaaS.
@@ -449,11 +467,11 @@ export default function ProjectsCarousel() {
                 type="button"
                 aria-label="Close all projects"
                 onClick={() => setShowAllProjects(false)}
-                className="glass-surface flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/60 text-[#231f20] transition hover:border-[#1595d3] hover:text-[#1595d3]"
+                className="hero-button hero-button-small hero-button-icon inline-flex"
               >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
+                <ButtonLabel><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
                   <path d="M18 6L6 18M6 6l12 12" />
-                </svg>
+                </svg></ButtonLabel>
               </button>
             </div>
 
@@ -499,14 +517,16 @@ export default function ProjectsCarousel() {
       {/* Case Study Modal */}
       {activeModalProject && (
         <div
+          data-lenis-prevent
           role="dialog"
           aria-modal="true"
           aria-label={`${activeModalProject.title} Case Study`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#020c21]/70 p-4 backdrop-blur-md"
+          className="modal-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-[#020c21]/72 p-4 backdrop-blur-sm"
           onClick={() => setSelectedProjectIndex(null)}
         >
           <div
-            className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/40 bg-[#e6edf6]/95 text-[#231f20] shadow-[0_32px_80px_rgba(2,12,33,0.45)] backdrop-blur-2xl"
+            data-lenis-prevent
+            className="modal-panel-in relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/40 bg-[#e6edf6]/96 text-[#231f20] shadow-[0_32px_80px_rgba(2,12,33,0.45)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative h-56 w-full overflow-hidden sm:h-64">
@@ -589,16 +609,16 @@ export default function ProjectsCarousel() {
                   onClick={() =>
                     setSelectedProjectIndex((selectedProjectIndex! - 1 + projects.length) % projects.length)
                   }
-                  className="glass-surface flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/60 px-3.5 text-[11px] font-semibold text-[#231f20] transition hover:border-[#1595d3] hover:text-[#1595d3]"
+                  className="hero-button hero-button-small inline-flex"
                 >
-                  <span aria-hidden="true">&larr;</span> Prev
+                  <ButtonLabel><span aria-hidden="true">&larr;</span> Prev</ButtonLabel>
                 </button>
                 <button
                   type="button"
                   onClick={() => setSelectedProjectIndex((selectedProjectIndex! + 1) % projects.length)}
-                  className="glass-surface flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/60 px-3.5 text-[11px] font-semibold text-[#231f20] transition hover:border-[#1595d3] hover:text-[#1595d3]"
+                  className="hero-button hero-button-small inline-flex"
                 >
-                  Next <span aria-hidden="true">&rarr;</span>
+                  <ButtonLabel>Next <span aria-hidden="true">&rarr;</span></ButtonLabel>
                 </button>
               </div>
             </div>

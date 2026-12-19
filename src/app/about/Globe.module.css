@@ -2,19 +2,85 @@
   width: 100%;
   max-width: 490px;
   justify-self: center;
-  filter: drop-shadow(0 22px 18px #16437b30);
+  filter: drop-shadow(0 24px 26px rgba(15, 58, 112, 0.2));
 }
-.satellite { filter: drop-shadow(0 5px 6px #09326025); }
+
+.satellite {
+  filter: drop-shadow(0 10px 14px rgba(9, 50, 96, 0.16));
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .signal { animation: travel 3s linear infinite; }
-  .ping { transform-origin: 249px 153px; animation: ripple 2.4s ease-out infinite; }
-  .satellite { animation: hoverIcon 5s ease-in-out infinite; }
-  .globe > g:nth-last-child(2) .satellite { animation-delay: -2s; }
-  .globe > g:last-child .satellite { animation-delay: -3.5s; }
+  .signal {
+    animation: travel 2.8s linear infinite;
+  }
+
+  .signalSlow {
+    animation: travel 3.8s linear -1.4s infinite;
+  }
+
+  .ping {
+    transform-origin: 249px 153px;
+    animation: ripple 2.4s ease-out infinite;
+  }
+
+  .orbitRing {
+    transform-origin: 240px 174px;
+    animation: slowSpin 30s linear infinite;
+  }
+
+  .satellite {
+    animation: hoverIcon 5s ease-in-out infinite;
+  }
+
+  .globe svg > g:nth-last-child(2) .satellite {
+    animation-delay: -2s;
+  }
+
+  .globe svg > g:last-child .satellite {
+    animation-delay: -3.5s;
+  }
+  .clouds { animation: drift 13s ease-in-out infinite alternate; }
+  .orbiter { animation: orbit 8s linear infinite; }
+  .destination {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: arrive ease-out infinite;
+  }
 }
-@keyframes hoverIcon { 50% { transform: translateY(-9px); } }
-@keyframes travel { to { stroke-dashoffset: -109; } }
+
+@keyframes drift { from { transform: translateX(-35px); } to { transform: translateX(45px); } }
+@keyframes orbit { to { stroke-dashoffset: -100; } }
+@keyframes arrive {
+  0%, 78% { opacity: 0; transform: scale(.7); }
+  83% { opacity: 1; }
+  100% { opacity: 0; transform: scale(2.4); }
+}
+
+@keyframes hoverIcon {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+@keyframes travel {
+  to {
+    stroke-dashoffset: -111;
+  }
+}
+
 @keyframes ripple {
-  from { transform: scale(.6); }
-  to { transform: scale(1.8); opacity: 0; }
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes slowSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }

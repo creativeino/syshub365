@@ -1,9 +1,12 @@
+import ButtonLabel from "@/components/ButtonLabel";
 import AboutSection from "@/components/AboutSection";
 import ContactSection from "@/components/ContactSection";
 import PageHeading from "@/components/PageHeading";
+import { HeroParallax } from "@/components/Parallax";
 import BlogSection from "@/components/home/BlogSection";
 import CountUp from "@/components/home/CountUp";
 import HeroBackgroundVideo from "@/components/home/HeroBackgroundVideo";
+import PartnerMarquee from "@/components/home/PartnerMarquee";
 import ProcessShowcase from "@/components/home/ProcessShowcase";
 import ProjectsCarousel from "@/components/home/ProjectsCarousel";
 import RevealObserver from "@/components/home/RevealObserver";
@@ -49,11 +52,11 @@ export default function Home() {
       <RevealObserver />
 
       {/* Hero */}
-      <div className="relative overflow-hidden">
+      <HeroParallax className="relative overflow-hidden">
         <HeroBackgroundVideo />
 
         <section className="relative z-10 mx-auto flex min-h-screen w-[min(1220px,92vw)] flex-col justify-center pb-14 pt-28 sm:pt-32">
-          <div className="max-w-3xl">
+          <div className="hero-parallax-copy max-w-3xl">
             <div className="flex flex-col items-start">
               <div className="glass-surface hero-anim delay-1 mb-6 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#4d5b77]">
                 <span className="h-2 w-2 rounded-full bg-[#1595d3]" />
@@ -71,64 +74,16 @@ export default function Home() {
               <div className="hero-anim delay-4 flex flex-wrap gap-3.5">
                 <Link
                   href="/contact"
-                  className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full border border-[#1595d3]/40 bg-white/80 px-7 py-3.5 text-sm font-semibold text-[#231f20] shadow-[0_10px_28px_rgba(21,149,211,0.16)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[#1595d3] hover:text-white hover:shadow-[0_16px_36px_rgba(21,149,211,0.4)]"
+                  className="hero-button inline-flex"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-1/2 top-1/2 -z-10 h-0 w-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-[#231f20] to-[#1595d3] transition-all duration-400 ease-out group-hover:h-96 group-hover:w-96"
-                  />
-                  <span className="relative inline-flex h-5 items-center justify-center overflow-hidden">
-                    <span className="transition-transform duration-300 ease-out group-hover:-translate-y-full">
-                      Start a Project
-                    </span>
-                    <span className="absolute left-0 top-full transition-transform duration-300 ease-out group-hover:-translate-y-full">
-                      Start a Project
-                    </span>
-                  </span>
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="relative h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  >
-                    <path d="M7 17 17 7" />
-                    <path d="M7 7h10v10" />
-                  </svg>
+                  <ButtonLabel arrow>Start a Project</ButtonLabel>
                 </Link>
 
                 <Link
                   href="/services"
-                  className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full border border-[#1595d3]/30 bg-white/75 px-7 py-3.5 text-sm font-semibold text-[#231f20] shadow-[0_10px_28px_rgba(28,52,92,0.1)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-0.5 hover:border-[#1595d3] hover:text-white hover:shadow-[0_16px_36px_rgba(21,149,211,0.38)]"
+                  className="hero-button inline-flex"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-1/2 top-1/2 -z-10 h-0 w-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-[#231f20] to-[#1595d3] transition-all duration-400 ease-out group-hover:h-96 group-hover:w-96"
-                  />
-                  <span className="relative inline-flex h-5 items-center justify-center overflow-hidden">
-                    <span className="transition-transform duration-300 ease-out group-hover:-translate-y-full">
-                      Explore Services
-                    </span>
-                    <span className="absolute left-0 top-full transition-transform duration-300 ease-out group-hover:-translate-y-full">
-                      Explore Services
-                    </span>
-                  </span>
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="relative h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    aria-hidden="true"
-                  >
-                    <path d="M7 17 17 7" />
-                    <path d="M7 7h10v10" />
-                  </svg>
+                  <ButtonLabel arrow>Explore Services</ButtonLabel>
                 </Link>
               </div>
 
@@ -153,10 +108,22 @@ export default function Home() {
             </div>
 
           </div>
+
+          <a
+            href="#about"
+            aria-label="Scroll to explore"
+            className="scroll-cue absolute bottom-7 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#4d5b77] transition-colors hover:text-[#1595d3] sm:flex"
+          >
+            <span>Scroll</span>
+            <span className="scroll-cue-line relative h-9 w-px overflow-hidden bg-[#0f182f]/15" aria-hidden="true" />
+          </a>
         </section>
-      </div>
+      </HeroParallax>
 
       <main className="mx-auto w-[min(1220px,92vw)]">
+        {/* Partner / Ecosystem Marquee */}
+        <PartnerMarquee />
+
         {/* About */}
         <AboutSection animate />
 
