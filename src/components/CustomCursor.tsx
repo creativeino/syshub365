@@ -2,534 +2,693 @@
 
 import { useEffect, useRef } from "react";
 
-type CursorMode = "default" | "link" | "view" | "text" | "hidden";
-
-interface TrailPoint {
-  x: number;
-  y: number;
-  t: number;
-}
-
-interface Spark {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  born: number;
-  dur: number;
-  size: number;
-  hue: string;
-}
-
-interface Shockwave {
-  x: number;
-  y: number;
-  born: number;
-  dur: number;
-}
+type CursorMode =
+  | "default"
+  | "link"
+  | "view"
+  | "external"
+  | "mail"
+  | "call"
+  | "top"
+  | "drag"
+  | "copied"
+  | "text"
+  | "hidden";
 
 const INTERACTIVE_SELECTOR = 'a, button, [role="button"], summary, label[for]';
 const TEXT_SELECTOR =
   'input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select, [contenteditable="true"]';
 const VIEW_SELECTOR = '[data-cursor="view"], a[href^="/projects/"], a[href^="/blog/"]';
-const SPARK_COLORS = ["#f0f9ff", "#7dd3fc", "#38bdf8", "#06b6d4", "#818cf8", "#a78bfa"];
+const DRAG_SELECTOR = '[data-cursor="drag"], .cursor-grab, .cursor-grabbing';
+const DISABLED_SELECTOR = 'button:disabled, [aria-disabled="true"]';
+const GLASS_SELECTOR = ".glass-surface";
+const PROGRESS_CIRCUMFERENCE = 2 * Math.PI * 17; // ~106.814 for r=17
+
+const clamp = (v: number, min: number, max: number) => (v < min ? min : v > max ? max : v);
+
+/** Lightweight luminance check on ancestor backgrounds so the crystal cursor adapts cleanly on dark modals/surfaces. */
+function isDarkSurface(raw: Element | null): boolean {
+  let node: Element | null = raw;
+  for (let depth = 0; depth < 6 && node; depth++) {
+    const bg = getComputedStyle(node).backgroundColor;
+    const match = bg.match(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)/);
+    if (match) {
+      const a = match[4] !== undefined ? parseFloat(match[4]) : 1;
+      if (a >= 0.45) {
+        const lum = 0.299 * Number(match[1]) + 0.587 * Number(match[2]) + 0.114 * Number(match[3]);
+        return lum < 118;
+      }
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
+
+/** True when element is a compact pill/button/icon worth magnetically hugging. */
+function canHugElement(el: Element): boolean {
+  if (el.matches('a[href="#site-top"], a[href^="mailto:"], a[href^="tel:"]')) return false;
+  const display = getComputedStyle(el).display;
+  if (display === "inline") return false;
+  const r = el.getBoundingClientRect();
+  return r.width >= 26 && r.width <= 260 && r.height >= 26 && r.height <= 64;
+}
 
 /**
- * Zero-lag SYSHUB365 cursor with live flowing gradients:
- * - Aerodynamic precision arrow filled with a continuously flowing aurora cyan/sky/indigo/navy gradient
- * - Magnetic HUD brackets with flowing gradient borders that wrap exact button/link bounds
- * - Auto-sleeping batched Canvas 2D shifting-gradient comet ribbon + click shockwave & shard sparks
+ * SYSHUB365 Signature Studio Cursor:
+ * - Zero-lag precision dot + 2 staggered mercury echo beads that tuck invisibly inside at rest
+ * - Silky glass-refraction trailing ring with area-preserving velocity stretch & scroll-velocity breath
+ * - Chronograph outer scroll-progress bezel arc synced with Lenis smooth scrolling
+ * - Idle breathing morph: alternates smoothly between crystal glass and the site's #231f20 -> #1595d3 button hover gradient + glass sheen
+ * - Magnetic hug around compact buttons, nav pills & icon controls (honest dot locked to pointer; press charges gradient)
+ * - Context micro-glyphs with dome parallax: view (↗ + sheen), external (↗), mail (envelope), call (phone), top (↑), drag (‹ ›), copy (✓)
+ * - Click feedback: ripple + 4 Swiss-watch radial hairline ticks (double echo ripple on double-click)
+ * - Adaptive dark/light contrast, glass-surface awareness, 0% idle rAF CPU, native text cursor & reduced-motion safe
  */
 export default function CustomCursor() {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const pointerRef = useRef<HTMLDivElement | null>(null);
-  const reticleRef = useRef<HTMLDivElement | null>(null);
-  const badgeRef = useRef<HTMLDivElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const dotRef = useRef<HTMLDivElement | null>(null);
+  const echo1Ref = useRef<HTMLSpanElement | null>(null);
+  const echo2Ref = useRef<HTMLSpanElement | null>(null);
+  const ringRef = useRef<HTMLDivElement | null>(null);
+  const ringShapeRef = useRef<HTMLSpanElement | null>(null);
+  const progressArcRef = useRef<SVGCircleElement | null>(null);
+  const iconsWrapRef = useRef<HTMLSpanElement | null>(null);
+  const dragIconRef = useRef<SVGSVGElement | null>(null);
 
   useEffect(() => {
-    const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!isFinePointer || prefersReduced) return;
+    const fineMq = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!fineMq.matches || reducedMq.matches) return;
 
-    const canvas = canvasRef.current;
-    const pointer = pointerRef.current;
-    const reticle = reticleRef.current;
-    const badge = badgeRef.current;
-    if (!canvas || !pointer || !reticle || !badge) return;
-
-    const ctx = canvas.getContext("2d", { alpha: true });
-    if (!ctx) return;
+    const root = rootRef.current;
+    const dot = dotRef.current;
+    const echo1 = echo1Ref.current;
+    const echo2 = echo2Ref.current;
+    const ring = ringRef.current;
+    const ringShape = ringShapeRef.current;
+    const progressArc = progressArcRef.current;
+    const iconsWrap = iconsWrapRef.current;
+    const dragIcon = dragIconRef.current;
+    if (!root || !dot || !echo1 || !echo2 || !ring || !ringShape || !progressArc || !iconsWrap || !dragIcon) return;
 
     document.body.classList.add("has-custom-cursor");
 
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-
-    // 1x CSS pixels: identical soft glow with 4x fewer pixels per frame
-    const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width;
-      canvas.height = height;
-    };
-    resize();
-
     let targetX = -100;
     let targetY = -100;
-    let hudX = -100;
-    let hudY = -100;
-    let hudW = 30;
-    let hudH = 30;
-    let targetHudW = 30;
-    let targetHudH = 30;
-    let badgeX = -100;
-    let badgeY = -100;
+    let echo1X = -100;
+    let echo1Y = -100;
+    let echo2X = -100;
+    let echo2Y = -100;
+    let ringX = -100;
+    let ringY = -100;
+    let ringW = 30;
+    let ringH = 30;
+    let stretch = 1;
     let angle = 0;
-    let targetAngle = 0;
-    let lastX = -100;
+    let iconParX = 0;
+    let iconParY = 0;
+    let scrollYPrev = window.scrollY;
+    let scrollStretch = 0;
+    let dragStartX = 0;
+    let dragShift = 0;
+    let lastClickTime = 0;
+
     let hasEntered = false;
+    let isPressed = false;
+    let isIdle = false;
+    let isDark = false;
+    let onGlass = false;
     let mode: CursorMode = "hidden";
-    let lockedEl: Element | null = null;
+    let hugEl: Element | null = null;
     let rafId = 0;
+    let scrollRaf = 0;
+    let idleTimer = 0;
+    let copiedTimer = 0;
+    let copyCheckTimer = 0;
+    let copiedOverride = false;
     let running = false;
+    let lastTime = 0;
+    let tornDown = false;
 
-    const trail: TrailPoint[] = [];
-    const sparks: Spark[] = [];
-    const waves: Shockwave[] = [];
-    const MAX_TRAIL = 18;
-    const TRAIL_MS = 240;
+    const updateScrollProgress = () => {
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = maxScroll > 0 ? clamp(window.scrollY / maxScroll, 0, 1) : 0;
+      progressArc.style.strokeDashoffset = (PROGRESS_CIRCUMFERENCE * (1 - ratio)).toFixed(2);
+      ring.dataset.scrollActive = ratio > 0.008 ? "true" : "false";
+    };
+    updateScrollProgress();
 
-    const ensureLoop = () => {
-      if (running) return;
+    const clearIdleTimer = () => {
+      if (idleTimer) {
+        window.clearTimeout(idleTimer);
+        idleTimer = 0;
+      }
+    };
+
+    const setIdle = (next: boolean) => {
+      if (isIdle === next) return;
+      isIdle = next;
+      const val = next ? "true" : "false";
+      dot.dataset.idle = val;
+      ring.dataset.idle = val;
+    };
+
+    const setTone = (dark: boolean) => {
+      if (isDark === dark) return;
+      isDark = dark;
+      const tone = dark ? "dark" : "light";
+      dot.dataset.tone = tone;
+      ring.dataset.tone = tone;
+      echo1.dataset.tone = tone;
+      echo2.dataset.tone = tone;
+    };
+
+    const setGlass = (active: boolean) => {
+      if (onGlass === active) return;
+      onGlass = active;
+      ring.dataset.surface = active ? "glass" : "plain";
+    };
+
+    const resetIdleTimer = () => {
+      clearIdleTimer();
+      setIdle(false);
+      if (hasEntered && mode === "default" && !isPressed && !tornDown) {
+        idleTimer = window.setTimeout(() => {
+          idleTimer = 0;
+          if (hasEntered && mode === "default" && !isPressed && !tornDown) {
+            setIdle(true);
+          }
+        }, 900);
+      }
+    };
+
+    const resolveTarget = (raw: EventTarget | null): { mode: CursorMode; hug: Element | null; radius: string } => {
+      if (!(raw instanceof Element)) return { mode: "default", hug: null, radius: "999px" };
+      if (raw.closest(TEXT_SELECTOR)) return { mode: "text", hug: null, radius: "999px" };
+      if (raw.closest(DISABLED_SELECTOR)) return { mode: "default", hug: null, radius: "999px" };
+
+      const custom = raw.closest("[data-cursor]")?.getAttribute("data-cursor");
+      if (custom === "text") return { mode: "text", hug: null, radius: "999px" };
+      if (custom === "view") return { mode: "view", hug: null, radius: "999px" };
+      if (custom === "drag") return { mode: "drag", hug: null, radius: "999px" };
+      if (custom === "default") return { mode: "default", hug: null, radius: "999px" };
+
+      if (raw.closest(VIEW_SELECTOR)) return { mode: "view", hug: null, radius: "999px" };
+      if (raw.closest('a[href="#site-top"]')) return { mode: "top", hug: null, radius: "999px" };
+      if (raw.closest('a[href^="mailto:"]')) return { mode: "mail", hug: null, radius: "999px" };
+      if (raw.closest('a[href^="tel:"]')) return { mode: "call", hug: null, radius: "999px" };
+
+      const interactiveEl = raw.closest(INTERACTIVE_SELECTOR);
+      if (interactiveEl) {
+        const isExternal = interactiveEl.matches('a[target="_blank"]');
+        if (canHugElement(interactiveEl)) {
+          const computed = getComputedStyle(interactiveEl).borderRadius;
+          const radius = computed && computed !== "0px" ? computed : "12px";
+          return { mode: isExternal ? "external" : "link", hug: interactiveEl, radius };
+        }
+        return { mode: isExternal ? "external" : "link", hug: null, radius: "999px" };
+      }
+
+      if (raw.closest(DRAG_SELECTOR)) return { mode: "drag", hug: null, radius: "999px" };
+      return { mode: "default", hug: null, radius: "999px" };
+    };
+
+    const applyTarget = (raw: EventTarget | null) => {
+      if (copiedOverride) return;
+      const resolved = resolveTarget(raw);
+      const nextMode = resolved.mode;
+      const nextHug = resolved.hug;
+      const nextRadius = resolved.radius;
+      const changed = mode !== nextMode || hugEl !== nextHug;
+
+      mode = nextMode;
+      hugEl = nextHug;
+      dot.dataset.mode = nextMode;
+      echo1.dataset.mode = nextMode;
+      echo2.dataset.mode = nextMode;
+      ring.dataset.mode = nextMode;
+      ring.dataset.hug = nextHug ? "true" : "false";
+      ring.style.borderRadius = nextHug ? nextRadius : "999px";
+
+      if (raw instanceof Element) {
+        setTone(isDarkSurface(raw));
+        setGlass(Boolean(raw.closest(GLASS_SELECTOR)));
+      }
+
+      if (nextMode !== "default") {
+        clearIdleTimer();
+        setIdle(false);
+      } else if (changed && hasEntered) {
+        resetIdleTimer();
+      }
+      if (changed) startLoop();
+    };
+
+    const startLoop = () => {
+      if (running || tornDown) return;
       running = true;
+      lastTime = 0;
       rafId = window.requestAnimationFrame(tick);
     };
 
-    const applyMode = (next: CursorMode, el: Element | null = null) => {
-      if (mode === next && lockedEl === el) return;
-      mode = next;
-      lockedEl = next === "link" ? el : null;
-      pointer.dataset.mode = next;
-      reticle.dataset.mode = next;
-      badge.dataset.mode = next;
+    const getDesiredBox = (): { x: number; y: number; w: number; h: number; hugging: boolean } => {
+      const press = isPressed ? 1 : 0;
 
-      if (next !== "link") {
-        targetHudW = 32;
-        targetHudH = 32;
+      if (copiedOverride) {
+        return { x: targetX, y: targetY, w: 46, h: 46, hugging: false };
       }
-      ensureLoop();
+
+      if (hugEl) {
+        if (!hugEl.isConnected) {
+          hugEl = null;
+          ring.dataset.hug = "false";
+          ring.style.borderRadius = "999px";
+        } else if (mode === "link" || mode === "external") {
+          const rect = hugEl.getBoundingClientRect();
+          if (rect.width >= 20 && rect.width <= 270 && rect.height >= 20 && rect.height <= 72) {
+            const pad = press ? 2 : 8;
+            return {
+              x: rect.left + rect.width * 0.5,
+              y: rect.top + rect.height * 0.5,
+              w: rect.width + pad,
+              h: rect.height + pad,
+              hugging: true,
+            };
+          }
+        }
+      }
+
+      if (mode === "link") {
+        const sz = press ? 40 : 48;
+        return { x: targetX, y: targetY, w: sz, h: sz, hugging: false };
+      }
+      if (mode === "external" || mode === "mail" || mode === "call") {
+        const sz = press ? 38 : 46;
+        return { x: targetX, y: targetY, w: sz, h: sz, hugging: false };
+      }
+      if (mode === "top") {
+        const sz = press ? 38 : 44;
+        return { x: targetX, y: targetY, w: sz, h: sz, hugging: false };
+      }
+      if (mode === "view") {
+        const sz = press ? 48 : 56;
+        return { x: targetX, y: targetY, w: sz, h: sz, hugging: false };
+      }
+      if (mode === "drag") {
+        return { x: targetX, y: targetY, w: press ? 62 : 54, h: press ? 28 : 30, hugging: false };
+      }
+      const sz = press ? 24 : 30;
+      return { x: targetX, y: targetY, w: sz, h: sz, hugging: false };
     };
 
-    const resolveTarget = (raw: EventTarget | null): { mode: CursorMode; el: Element | null } => {
-      if (!(raw instanceof Element)) return { mode: "default", el: null };
-      if (raw.closest(TEXT_SELECTOR)) return { mode: "text", el: null };
+    const tick = (now: number) => {
+      if (tornDown) {
+        running = false;
+        return;
+      }
+      const dt = lastTime === 0 ? 16.6667 : Math.min(48, Math.max(4, now - lastTime));
+      lastTime = now;
+      const frameScale = dt / 16.6667;
 
-      const custom = raw.closest("[data-cursor]");
-      if (custom) {
-        const val = custom.getAttribute("data-cursor");
-        if (val === "text") return { mode: "text", el: null };
-        if (val === "view") return { mode: "view", el: custom };
-        if (val === "default") return { mode: "default", el: null };
+      // Two staggered liquid-mercury echo beads following the precision dot
+      const e1Ease = 1 - Math.pow(1 - 0.34, frameScale);
+      const e2Ease = 1 - Math.pow(1 - 0.21, frameScale);
+      echo1X += (targetX - echo1X) * e1Ease;
+      echo1Y += (targetY - echo1Y) * e1Ease;
+      echo2X += (echo1X - echo2X) * e2Ease;
+      echo2Y += (echo1Y - echo2Y) * e2Ease;
+      echo1.style.transform = `translate3d(${echo1X.toFixed(1)}px, ${echo1Y.toFixed(1)}px, 0)`;
+      echo2.style.transform = `translate3d(${echo2X.toFixed(1)}px, ${echo2Y.toFixed(1)}px, 0)`;
+
+      const box = getDesiredBox();
+      const posEase = 1 - Math.pow(1 - (box.hugging ? 0.25 : 0.18), frameScale);
+      const sizeEase = 1 - Math.pow(1 - 0.24, frameScale);
+
+      ringX += (box.x - ringX) * posEase;
+      ringY += (box.y - ringY) * posEase;
+      ringW += (box.w - ringW) * sizeEase;
+      ringH += (box.h - ringH) * sizeEase;
+
+      const dx = box.x - ringX;
+      const dy = box.y - ringY;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > 1.5) {
+        const nextAngle = Math.atan2(dy, dx);
+        const delta = Math.atan2(Math.sin(nextAngle - angle), Math.cos(nextAngle - angle));
+        angle += delta * (1 - Math.pow(1 - 0.35, frameScale));
       }
 
-      const viewEl = raw.closest(VIEW_SELECTOR);
-      if (viewEl) return { mode: "view", el: viewEl };
+      // Liquid velocity stretch (disabled while hugging a button or dragging horizontal pill)
+      const velScale = box.hugging || mode === "drag" || mode === "copied" ? 0 : mode === "view" ? 0.28 : 1;
+      const targetStretch = 1 + Math.min(0.42, (dist / 130) * 0.42) * velScale;
+      stretch += (targetStretch - stretch) * (1 - Math.pow(1 - 0.24, frameScale));
 
-      const interactiveEl = raw.closest(INTERACTIVE_SELECTOR);
-      if (interactiveEl) return { mode: "link", el: interactiveEl };
+      // Gentle vertical inertia breath from Lenis scroll velocity (default mode only)
+      scrollStretch *= Math.pow(0.82, frameScale);
+      if (scrollStretch < 0.002) scrollStretch = 0;
 
-      return { mode: "default", el: null };
+      // Subtle glass-dome parallax shift on centered micro-icons as cursor moves
+      const hasParallaxIcon = mode === "view" || mode === "external" || mode === "top" || mode === "mail" || mode === "call";
+      const targetParX = hasParallaxIcon && !box.hugging ? clamp(dx * 0.12, -3.5, 3.5) : 0;
+      const targetParY = hasParallaxIcon && !box.hugging ? clamp(dy * 0.12, -3.5, 3.5) : 0;
+      const parEase = 1 - Math.pow(1 - 0.22, frameScale);
+      iconParX += (targetParX - iconParX) * parEase;
+      iconParY += (targetParY - iconParY) * parEase;
+      if (Math.abs(iconParX) > 0.06 || Math.abs(iconParY) > 0.06) {
+        iconsWrap.style.transform = `translate3d(${iconParX.toFixed(2)}px, ${iconParY.toFixed(2)}px, 0)`;
+      } else {
+        iconsWrap.style.transform = "";
+      }
+
+      // Subtle swipe nudge on drag arrows while dragging horizontally
+      const targetShift = isPressed && mode === "drag" ? clamp((targetX - dragStartX) * 0.14, -4, 4) : 0;
+      dragShift += (targetShift - dragShift) * (1 - Math.pow(1 - 0.25, frameScale));
+      if (Math.abs(dragShift) > 0.08) {
+        dragIcon.style.transform = `translate3d(${dragShift.toFixed(1)}px, 0, 0)`;
+      } else {
+        dragIcon.style.transform = "";
+      }
+
+      ring.style.width = `${ringW.toFixed(1)}px`;
+      ring.style.height = `${ringH.toFixed(1)}px`;
+      ring.style.marginLeft = `${(-ringW / 2).toFixed(1)}px`;
+      ring.style.marginTop = `${(-ringH / 2).toFixed(1)}px`;
+      ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
+
+      if (mode === "default" && scrollStretch > 0.004 && stretch < 1.06) {
+        const sy = 1 + scrollStretch;
+        const sx = 1 / sy;
+        ringShape.style.transform = `scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
+      } else if (stretch > 1.003) {
+        const deg = (angle * 180) / Math.PI;
+        const sx = stretch;
+        const sy = 1 / sx;
+        ringShape.style.transform = `rotate(${deg.toFixed(1)}deg) scale3d(${sx.toFixed(3)}, ${sy.toFixed(3)}, 1)`;
+      } else {
+        ringShape.style.transform = "";
+      }
+
+      const settledEcho =
+        Math.hypot(targetX - echo1X, targetY - echo1Y) < 0.25 &&
+        Math.hypot(echo1X - echo2X, echo1Y - echo2Y) < 0.25;
+      const settledSize = Math.abs(box.w - ringW) < 0.25 && Math.abs(box.h - ringH) < 0.25;
+      const settledStretch =
+        Math.abs(stretch - 1) < 0.004 &&
+        scrollStretch === 0 &&
+        Math.abs(dragShift) < 0.08 &&
+        Math.abs(iconParX) < 0.06 &&
+        Math.abs(iconParY) < 0.06;
+
+      if (dist > 0.25 || !settledEcho || !settledSize || !settledStretch) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        echo1X = targetX;
+        echo1Y = targetY;
+        echo2X = targetX;
+        echo2Y = targetY;
+        ringX = box.x;
+        ringY = box.y;
+        ringW = box.w;
+        ringH = box.h;
+        stretch = 1;
+        dragShift = 0;
+        iconParX = 0;
+        iconParY = 0;
+        echo1.style.transform = `translate3d(${echo1X.toFixed(1)}px, ${echo1Y.toFixed(1)}px, 0)`;
+        echo2.style.transform = `translate3d(${echo2X.toFixed(1)}px, ${echo2Y.toFixed(1)}px, 0)`;
+        ring.style.width = `${ringW.toFixed(1)}px`;
+        ring.style.height = `${ringH.toFixed(1)}px`;
+        ring.style.marginLeft = `${(-ringW / 2).toFixed(1)}px`;
+        ring.style.marginTop = `${(-ringH / 2).toFixed(1)}px`;
+        ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
+        ringShape.style.transform = "";
+        iconsWrap.style.transform = "";
+        dragIcon.style.transform = "";
+        running = false;
+      }
+    };
+
+    const spawnClickBurst = (x: number, y: number, isDouble = false) => {
+      const makeRipple = (variant: string) => {
+        const el = document.createElement("span");
+        el.className = variant ? `cursor-ripple ${variant}` : "cursor-ripple";
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.addEventListener("animationend", () => el.remove(), { once: true });
+        root.appendChild(el);
+      };
+      makeRipple("");
+      if (isDouble) makeRipple("cursor-ripple-echo");
+
+      // Four crisp Swiss-watch hairline compass ticks radiating outward on click
+      const burst = document.createElement("span");
+      burst.className = "cursor-ticks";
+      burst.style.left = `${x}px`;
+      burst.style.top = `${y}px`;
+      for (let i = 0; i < 4; i++) {
+        const tickEl = document.createElement("i");
+        tickEl.style.setProperty("--tick-rot", `${i * 90 + 45}deg`);
+        burst.appendChild(tickEl);
+      }
+      burst.addEventListener("animationend", () => burst.remove(), { once: true });
+      root.appendChild(burst);
+    };
+
+    const flashCopied = () => {
+      copiedOverride = true;
+      mode = "copied";
+      hugEl = null;
+      dot.dataset.mode = "copied";
+      echo1.dataset.mode = "copied";
+      echo2.dataset.mode = "copied";
+      ring.dataset.mode = "copied";
+      ring.dataset.hug = "false";
+      ring.style.borderRadius = "999px";
+      clearIdleTimer();
+      setIdle(false);
+      startLoop();
+
+      if (copiedTimer) window.clearTimeout(copiedTimer);
+      copiedTimer = window.setTimeout(() => {
+        copiedTimer = 0;
+        copiedOverride = false;
+        if (!tornDown && hasEntered) {
+          applyTarget(document.elementFromPoint(targetX, targetY));
+        }
+      }, 780);
     };
 
     const onPointerMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      const now = performance.now();
       targetX = e.clientX;
       targetY = e.clientY;
 
       if (!hasEntered) {
         hasEntered = true;
-        hudX = targetX;
-        hudY = targetY;
-        badgeX = targetX;
-        badgeY = targetY;
-        lastX = targetX;
-        const resolved = resolveTarget(e.target);
-        applyMode(resolved.mode, resolved.el);
+        echo1X = targetX;
+        echo1Y = targetY;
+        echo2X = targetX;
+        echo2Y = targetY;
+        ringX = targetX;
+        ringY = targetY;
+        echo1.style.transform = `translate3d(${echo1X}px, ${echo1Y}px, 0)`;
+        echo2.style.transform = `translate3d(${echo2X}px, ${echo2Y}px, 0)`;
+        ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+        applyTarget(e.target);
       }
 
-      const dx = targetX - lastX;
-      lastX = targetX;
-      targetAngle = Math.max(-14, Math.min(14, dx * 0.42));
-
-      // Instant 0ms hardware-synced arrow transform
-      pointer.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) rotate(${angle.toFixed(1)}deg)`;
-
-      if (mode !== "text") {
-        const prev = trail[trail.length - 1];
-        if (!prev || Math.hypot(targetX - prev.x, targetY - prev.y) > 2.4) {
-          trail.push({ x: targetX, y: targetY, t: now });
-          if (trail.length > MAX_TRAIL) trail.shift();
-        }
-      }
-
-      ensureLoop();
+      // Instant 0ms tracking for the precision click dot
+      dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
+      resetIdleTimer();
+      startLoop();
     };
 
     const onPointerOver = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || !hasEntered) return;
-      const resolved = resolveTarget(e.target);
-      applyMode(resolved.mode, resolved.el);
+      applyTarget(e.target);
     };
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      pointer.dataset.pressed = "true";
-      reticle.dataset.pressed = "true";
-      badge.dataset.pressed = "true";
+      isPressed = true;
+      dragStartX = e.clientX;
+      dot.dataset.pressed = "true";
+      ring.dataset.pressed = "true";
+      clearIdleTimer();
+      setIdle(false);
 
-      if (mode !== "text") {
+      if (mode !== "text" && mode !== "hidden") {
         const now = performance.now();
-        waves.push({ x: e.clientX, y: e.clientY, born: now, dur: 440 });
-        const count = 9;
-        for (let i = 0; i < count; i++) {
-          const a = (Math.PI * 2 * i) / count + (i % 2) * 0.16;
-          const speed = 135 + (i % 3) * 58;
-          sparks.push({
-            x: e.clientX,
-            y: e.clientY,
-            vx: Math.cos(a) * speed,
-            vy: Math.sin(a) * speed,
-            born: now,
-            dur: 360 + (i % 2) * 90,
-            size: 2.1 + (i % 2) * 1.1,
-            hue: SPARK_COLORS[i % SPARK_COLORS.length],
-          });
-        }
-        ensureLoop();
+        const isDouble = now - lastClickTime < 340;
+        lastClickTime = isDouble ? 0 : now;
+        spawnClickBurst(e.clientX, e.clientY, isDouble);
       }
+
+      // Detect ContactPhone / copy-button success automatically without coupling to component state
+      const targetEl = e.target instanceof Element ? e.target.closest("button") : null;
+      if (targetEl) {
+        if (copyCheckTimer) window.clearTimeout(copyCheckTimer);
+        copyCheckTimer = window.setTimeout(() => {
+          copyCheckTimer = 0;
+          if (!tornDown && targetEl.isConnected && targetEl.getAttribute("data-copied") === "true") {
+            flashCopied();
+          }
+        }, 120);
+      }
+
+      startLoop();
     };
 
     const onPointerUp = () => {
-      pointer.dataset.pressed = "false";
-      reticle.dataset.pressed = "false";
-      badge.dataset.pressed = "false";
+      isPressed = false;
+      dot.dataset.pressed = "false";
+      ring.dataset.pressed = "false";
+      if (hasEntered && mode === "default") resetIdleTimer();
+      startLoop();
     };
 
     const onScroll = () => {
-      if (mode === "link" && lockedEl) ensureLoop();
+      updateScrollProgress();
+      const y = window.scrollY;
+      const dy = Math.abs(y - scrollYPrev);
+      scrollYPrev = y;
+      if (dy > 0.5 && mode === "default" && hasEntered) {
+        scrollStretch = Math.max(scrollStretch, Math.min(0.24, dy * 0.0045));
+        startLoop();
+      }
+      if (!hasEntered || scrollRaf || tornDown) return;
+      scrollRaf = window.requestAnimationFrame(() => {
+        scrollRaf = 0;
+        if (!hasEntered || tornDown) return;
+        applyTarget(document.elementFromPoint(targetX, targetY));
+      });
+    };
+
+    const onResize = () => {
+      updateScrollProgress();
     };
 
     const onMouseLeave = () => {
       hasEntered = false;
-      applyMode("hidden");
+      isPressed = false;
+      copiedOverride = false;
+      hugEl = null;
+      dot.dataset.pressed = "false";
+      ring.dataset.pressed = "false";
+      clearIdleTimer();
+      if (copiedTimer) window.clearTimeout(copiedTimer);
+      if (copyCheckTimer) window.clearTimeout(copyCheckTimer);
+      setIdle(false);
+      mode = "hidden";
+      dot.dataset.mode = "hidden";
+      echo1.dataset.mode = "hidden";
+      echo2.dataset.mode = "hidden";
+      ring.dataset.mode = "hidden";
+      ring.dataset.hug = "false";
     };
 
-    const tick = (now: number) => {
-      // 1. Kinetic arrow tilt decay
-      angle += (targetAngle - angle) * 0.25;
-      targetAngle *= 0.8;
-      if (Math.abs(angle) > 0.15 && hasEntered) {
-        pointer.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) rotate(${angle.toFixed(1)}deg)`;
-      } else if (angle !== 0 && hasEntered) {
-        angle = 0;
-        pointer.style.transform = `translate3d(${targetX}px, ${targetY}px, 0)`;
-      }
-
-      // 2. Magnetic HUD bounding-box lock
-      let desiredX = targetX;
-      let desiredY = targetY;
-
-      if (mode === "link" && lockedEl && lockedEl.isConnected) {
-        const rect = lockedEl.getBoundingClientRect();
-        if (rect.width <= 360 && rect.height <= 140 && rect.width > 12 && rect.height > 12) {
-          desiredX = rect.left + rect.width / 2;
-          desiredY = rect.top + rect.height / 2;
-          targetHudW = rect.width + 14;
-          targetHudH = rect.height + 12;
-        } else {
-          targetHudW = 46;
-          targetHudH = 46;
-        }
-      }
-
-      const lerpPos = mode === "link" ? 0.25 : 0.22;
-      hudX += (desiredX - hudX) * lerpPos;
-      hudY += (desiredY - hudY) * lerpPos;
-      hudW += (targetHudW - hudW) * 0.24;
-      hudH += (targetHudH - hudH) * 0.24;
-
-      reticle.style.transform = `translate3d(${(hudX - hudW / 2).toFixed(1)}px, ${(hudY - hudH / 2).toFixed(1)}px, 0)`;
-      reticle.style.width = `${hudW.toFixed(1)}px`;
-      reticle.style.height = `${hudH.toFixed(1)}px`;
-
-      badgeX += (targetX - badgeX) * 0.22;
-      badgeY += (targetY - badgeY) * 0.22;
-      badge.style.transform = `translate3d(${badgeX.toFixed(1)}px, ${badgeY.toFixed(1)}px, 0) translate(-50%, -50%)`;
-
-      // 3. Batched Canvas 2D shifting-gradient comet ribbon + click effects
-      ctx.clearRect(0, 0, width, height);
-
-      while (trail.length > 0 && now - trail[0].t > TRAIL_MS) {
-        trail.shift();
-      }
-
-      if (trail.length > 1 && mode !== "text") {
-        ctx.beginPath();
-        ctx.moveTo(trail[0].x, trail[0].y);
-        for (let i = 1; i < trail.length; i++) {
-          const prev = trail[i - 1];
-          const curr = trail[i];
-          ctx.quadraticCurveTo(prev.x, prev.y, (prev.x + curr.x) * 0.5, (prev.y + curr.y) * 0.5);
-        }
-
-        const tip = trail[trail.length - 1];
-        const tail = trail[0];
-        const wave = now * 0.0055;
-        const s1 = 0.25 + 0.14 * Math.sin(wave);
-        const s2 = 0.54 + 0.14 * Math.cos(wave * 1.15);
-        const s3 = 0.8 + 0.08 * Math.sin(wave * 1.4 + 1.2);
-
-        // Outer flowing liquid-aurora ribbon (cyan -> cobalt -> violet -> sky -> ice)
-        const grad = ctx.createLinearGradient(tail.x, tail.y, tip.x, tip.y);
-        grad.addColorStop(0, "rgba(6, 182, 212, 0)");
-        grad.addColorStop(s1, "rgba(167, 139, 250, 0.34)");
-        grad.addColorStop(s2, "rgba(99, 102, 241, 0.52)");
-        grad.addColorStop(s3, "rgba(6, 182, 212, 0.72)");
-        grad.addColorStop(1, "rgba(224, 242, 254, 0.92)");
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = mode === "link" ? 8.5 : 6.5;
-        ctx.stroke();
-
-        // Inner shimmering filament core
-        const coreGrad = ctx.createLinearGradient(tail.x, tail.y, tip.x, tip.y);
-        coreGrad.addColorStop(0, "rgba(224, 242, 254, 0)");
-        coreGrad.addColorStop(s1, "rgba(196, 181, 253, 0.35)");
-        coreGrad.addColorStop(s2, "rgba(125, 211, 252, 0.72)");
-        coreGrad.addColorStop(1, "rgba(255, 255, 255, 0.98)");
-        ctx.strokeStyle = coreGrad;
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
-
-      // Click dual-ring rotating gradient shockwaves
-      for (let i = waves.length - 1; i >= 0; i--) {
-        const w = waves[i];
-        const p = (now - w.born) / w.dur;
-        if (p >= 1) {
-          waves.splice(i, 1);
-          continue;
-        }
-        const ease = 1 - Math.pow(1 - p, 3);
-        const r = 8 + ease * 40;
-        const spin = now * 0.012;
-        const gx = Math.cos(spin) * r;
-        const gy = Math.sin(spin) * r;
-        const wGrad = ctx.createLinearGradient(w.x - gx, w.y - gy, w.x + gx, w.y + gy);
-        wGrad.addColorStop(0, `rgba(224, 242, 254, ${(0.9 * (1 - p)).toFixed(3)})`);
-        wGrad.addColorStop(0.35, `rgba(6, 182, 212, ${(0.9 * (1 - p)).toFixed(3)})`);
-        wGrad.addColorStop(0.7, `rgba(99, 102, 241, ${(0.85 * (1 - p)).toFixed(3)})`);
-        wGrad.addColorStop(1, `rgba(167, 139, 250, ${(0.8 * (1 - p)).toFixed(3)})`);
-        ctx.beginPath();
-        ctx.arc(w.x, w.y, r, 0, Math.PI * 2);
-        ctx.lineWidth = Math.max(0.8, 2.6 * (1 - p));
-        ctx.strokeStyle = wGrad;
-        ctx.stroke();
-
-        // Inner echoing pulse ring
-        if (p > 0.14) {
-          const r2 = Math.max(2, r * 0.62);
-          ctx.beginPath();
-          ctx.arc(w.x, w.y, r2, 0, Math.PI * 2);
-          ctx.lineWidth = Math.max(0.5, 1.4 * (1 - p));
-          ctx.strokeStyle = `rgba(125, 211, 252, ${(0.55 * (1 - p)).toFixed(3)})`;
-          ctx.stroke();
-        }
-      }
-
-      // Click multi-color shard sparks
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const s = sparks[i];
-        const p = (now - s.born) / s.dur;
-        if (p >= 1) {
-          sparks.splice(i, 1);
-          continue;
-        }
-        const sec = (now - s.born) / 1000;
-        const drag = 1 - p * 0.42;
-        const x = s.x + s.vx * sec * drag;
-        const y = s.y + s.vy * sec * drag;
-        const len = s.size * 2.5 * (1 - p * 0.52);
-        const thick = Math.max(0.8, s.size * (1 - p * 0.68));
-
-        ctx.save();
-        ctx.globalAlpha = 1 - p;
-        ctx.translate(x, y);
-        ctx.rotate(Math.atan2(s.vy, s.vx));
-        ctx.fillStyle = s.hue;
-        ctx.fillRect(-len * 0.5, -thick * 0.5, len, thick);
-        ctx.restore();
-      }
-
-      // 4. Auto-sleep when settled (0% idle CPU/GPU)
-      const hudMoving =
-        Math.abs(desiredX - hudX) > 0.3 ||
-        Math.abs(desiredY - hudY) > 0.3 ||
-        Math.abs(targetHudW - hudW) > 0.3 ||
-        Math.abs(targetHudH - hudH) > 0.3;
-      const badgeMoving = Math.abs(targetX - badgeX) > 0.3 || Math.abs(targetY - badgeY) > 0.3;
-      const hasEffects = trail.length > 0 || sparks.length > 0 || waves.length > 0 || Math.abs(angle) > 0.15;
-
-      if (hudMoving || badgeMoving || hasEffects) {
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        running = false;
-      }
+    const onEnvChange = () => {
+      if (!fineMq.matches || reducedMq.matches) teardown();
     };
 
-    window.addEventListener("resize", resize, { passive: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("pointerover", onPointerOver, { passive: true });
-    window.addEventListener("pointerdown", onPointerDown, { passive: true });
-    window.addEventListener("pointerup", onPointerUp, { passive: true });
-    document.addEventListener("mouseleave", onMouseLeave);
-
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("scroll", onScroll);
+    const teardown = () => {
+      if (tornDown) return;
+      tornDown = true;
+      if (rafId) window.cancelAnimationFrame(rafId);
+      if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
+      clearIdleTimer();
+      if (copiedTimer) window.clearTimeout(copiedTimer);
+      if (copyCheckTimer) window.clearTimeout(copyCheckTimer);
+      running = false;
+      root.querySelectorAll(".cursor-ripple, .cursor-ticks").forEach((node) => node.remove());
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerover", onPointerOver);
       window.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      window.removeEventListener("blur", onMouseLeave);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
       document.removeEventListener("mouseleave", onMouseLeave);
+      fineMq.removeEventListener("change", onEnvChange);
+      reducedMq.removeEventListener("change", onEnvChange);
       document.body.classList.remove("has-custom-cursor");
     };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerover", onPointerOver, { passive: true });
+    window.addEventListener("pointerdown", onPointerDown, { passive: true });
+    window.addEventListener("pointerup", onPointerUp, { passive: true });
+    window.addEventListener("pointercancel", onPointerUp, { passive: true });
+    window.addEventListener("blur", onMouseLeave);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    document.addEventListener("mouseleave", onMouseLeave);
+    fineMq.addEventListener("change", onEnvChange);
+    reducedMq.addEventListener("change", onEnvChange);
+
+    return teardown;
   }, []);
 
   return (
-    <div aria-hidden="true" className="custom-cursor-root">
-      <canvas ref={canvasRef} className="cursor-canvas" />
-
-      {/* Magnetic 4-corner HUD brackets with live flowing gradient */}
-      <div ref={reticleRef} data-mode="hidden" data-pressed="false" className="cursor-reticle">
-        <span className="cursor-bracket cursor-bracket-tl" />
-        <span className="cursor-bracket cursor-bracket-tr" />
-        <span className="cursor-bracket cursor-bracket-bl" />
-        <span className="cursor-bracket cursor-bracket-br" />
-      </div>
-
-      {/* Live flowing-gradient VIEW badge for projects & articles */}
-      <div ref={badgeRef} data-mode="hidden" data-pressed="false" className="cursor-badge">
-        <span>VIEW</span>
-        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M2.5 9.5 9.5 2.5" />
-          <path d="M4 2.5h5.5V8" />
-        </svg>
-      </div>
-
-      {/* Stealth precision arrow with continuously flowing aurora gradient inside */}
-      <div ref={pointerRef} data-mode="hidden" data-pressed="false" className="syshub-cursor-arrow">
-        <svg viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            {/* High-contrast liquid aurora gradient flowing through arrow body */}
-            <linearGradient
-              id="syshubCursorFlow"
-              x1="0%"
-              y1="0%"
-              x2="100%"
-              y2="100%"
-              gradientUnits="objectBoundingBox"
-              spreadMethod="reflect"
-            >
-              <stop offset="0%" stopColor="#020c21" />
-              <stop offset="18%" stopColor="#0284c7" />
-              <stop offset="36%" stopColor="#06b6d4" />
-              <stop offset="52%" stopColor="#e0f2fe" />
-              <stop offset="68%" stopColor="#6366f1" />
-              <stop offset="84%" stopColor="#a78bfa" />
-              <stop offset="100%" stopColor="#020c21" />
-              <animateTransform
-                attributeName="gradientTransform"
-                type="translate"
-                from="-1.2 -1.2"
-                to="1.2 1.2"
-                dur="1.5s"
-                repeatCount="indefinite"
-              />
-            </linearGradient>
-
-            {/* 360-degree orbiting prismatic neon rim light */}
-            <linearGradient
-              id="syshubCursorRim"
-              x1="0%"
-              y1="0%"
-              x2="100%"
-              y2="100%"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop offset="0%" stopColor="#f0f9ff" />
-              <stop offset="28%" stopColor="#38bdf8" />
-              <stop offset="55%" stopColor="#818cf8" />
-              <stop offset="78%" stopColor="#a78bfa" />
-              <stop offset="100%" stopColor="#06b6d4" />
-              <animateTransform
-                attributeName="gradientTransform"
-                type="rotate"
-                from="0 15 15"
-                to="360 15 15"
-                dur="2s"
-                repeatCount="indefinite"
-              />
-            </linearGradient>
-
-            {/* Fast counter-gliding crystal specular facet */}
-            <linearGradient
-              id="syshubCursorFacet"
-              x1="0%"
-              y1="0%"
-              x2="100%"
-              y2="100%"
-              gradientUnits="objectBoundingBox"
-              spreadMethod="reflect"
-            >
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.98" />
-              <stop offset="32%" stopColor="#38bdf8" stopOpacity="0.72" />
-              <stop offset="62%" stopColor="#a78bfa" stopOpacity="0.58" />
-              <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.22" />
-              <animateTransform
-                attributeName="gradientTransform"
-                type="translate"
-                from="1 -0.6"
-                to="-1 0.6"
-                dur="1.15s"
-                repeatCount="indefinite"
-              />
-            </linearGradient>
-          </defs>
-
-          {/* Main stealth arrow body */}
-          <path
-            d="M4.5 3.5L24.8 12C25.9 12.5 25.8 14 24.6 14.3L15.6 16.4L13.3 25.2C13 26.4 11.4 26.5 10.9 25.3L4.5 3.5Z"
-            fill="url(#syshubCursorFlow)"
-            stroke="url(#syshubCursorRim)"
-            strokeWidth="2"
-            strokeLinejoin="round"
+    <div ref={rootRef} aria-hidden="true" className="custom-cursor-root">
+      <div
+        ref={ringRef}
+        data-mode="hidden"
+        data-pressed="false"
+        data-idle="false"
+        data-hug="false"
+        data-tone="light"
+        data-surface="plain"
+        data-scroll-active="false"
+        className="cursor-ring"
+      >
+        <span ref={ringShapeRef} className="cursor-ring-shape" />
+        <svg className="cursor-progress" viewBox="0 0 36 36" fill="none">
+          <circle
+            ref={progressArcRef}
+            cx="18"
+            cy="18"
+            r="17"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeDasharray={PROGRESS_CIRCUMFERENCE.toFixed(2)}
+            strokeDashoffset={PROGRESS_CIRCUMFERENCE.toFixed(2)}
           />
-          {/* Inner glossy facet */}
-          <path
-            d="M7.6 6.8L14.5 14.2L20.2 12.8L7.6 6.8Z"
-            fill="url(#syshubCursorFacet)"
-          />
-          {/* Breathing pinpoint bright click tip */}
-          <circle cx="5.2" cy="4.4" r="1.6" fill="#f0f9ff">
-            <animate attributeName="r" values="1.4;2.1;1.4" dur="1.6s" repeatCount="indefinite" />
-          </circle>
         </svg>
+        <span ref={iconsWrapRef} className="cursor-icons-wrap">
+          <svg className="cursor-icon cursor-icon-view" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4.5 11.5 11.5 4.5" />
+            <path d="M6 4.5h5.5V10" />
+          </svg>
+          <svg className="cursor-icon cursor-icon-external" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 11 11 5" />
+            <path d="M6.5 5H11v4.5" />
+          </svg>
+          <svg className="cursor-icon cursor-icon-mail" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="2.2" y="3.8" width="11.6" height="8.4" rx="1.8" />
+            <path d="m2.8 4.8 5.2 3.9 5.2-3.9" />
+          </svg>
+          <svg className="cursor-icon cursor-icon-call" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12.9 10.6v1.6a1.1 1.1 0 0 1-1.2 1.1A10.7 10.7 0 0 1 2.7 4.3a1.1 1.1 0 0 1 1.1-1.2h1.6a1.1 1.1 0 0 1 1.1.94l.22 1.28a1.1 1.1 0 0 1-.31.95l-.9.9a8.6 8.6 0 0 0 3.22 3.22l.9-.9a1.1 1.1 0 0 1 .95-.31l1.28.22a1.1 1.1 0 0 1 .94 1.1Z" />
+          </svg>
+          <svg className="cursor-icon cursor-icon-top" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M8 12.5V3.5" />
+            <path d="M4.5 7 8 3.5 11.5 7" />
+          </svg>
+          <svg className="cursor-icon cursor-icon-copied" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m3.5 8.5 3 3 6-6.5" />
+          </svg>
+          <svg ref={dragIconRef} className="cursor-icon cursor-icon-drag" viewBox="0 0 28 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 3 4 7l5 4" />
+            <path d="M19 3l5 4-5 4" />
+          </svg>
+        </span>
       </div>
+      <span ref={echo2Ref} data-mode="hidden" data-tone="light" className="cursor-echo cursor-echo-2" />
+      <span ref={echo1Ref} data-mode="hidden" data-tone="light" className="cursor-echo cursor-echo-1" />
+      <div ref={dotRef} data-mode="hidden" data-pressed="false" data-idle="false" data-tone="light" className="cursor-dot" />
     </div>
   );
 }
