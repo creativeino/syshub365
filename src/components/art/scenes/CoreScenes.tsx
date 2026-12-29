@@ -3,12 +3,14 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import Workshop from "./Workshop";
+import { Alloy } from "./Materials";
+import { Dial, Inlay, Print, Trace } from "./Details";
 import type { SceneRigProps } from "../Scene3D";
 import {
   CircuitPedestal,
   EnergyPulseArc,
   FresnelGlow,
-  MicroParticles,
   OrbitTrack,
   RoundedSlab,
   SoftHalo,
@@ -30,6 +32,7 @@ export type SceneName =
   | "notfound";
 
 export interface SceneProps extends SceneRigProps {
+  cover?: string;
   category?: string;
 }
 
@@ -53,7 +56,7 @@ function TechCoreSculpture({ accent, secondary, boostRef }: SceneProps) {
       innerRef.current.rotation.y -= dt * 0.85 * mult;
       innerRef.current.rotation.z += dt * 0.55 * mult;
     }
-    if (satsRef.current) satsRef.current.rotation.y -= dt * 0.2 * mult;
+    if (satsRef.current) satsRef.current.rotation.y = Math.sin(state.clock.elapsedTime * .45) * .21;
   });
 
   return (
@@ -62,7 +65,7 @@ function TechCoreSculpture({ accent, secondary, boostRef }: SceneProps) {
       <CircuitPedestal y={-0.96} size={1.7} accent={secondary} dark={false} />
       <CircuitPedestal y={-0.75} size={1.4} accent={secondary} dark />
 
-      <SoftHalo color={secondary} size={2.7} position={[0, 0.42, -0.2]} opacity={0.4} />
+      <SoftHalo color={secondary} size={2.7} position={[0, 0.42, -0.2]} opacity={.07} />
 
       <group ref={cubeRef} position={[0, 0.42, 0]}>
         <RoundedSlab args={[1.18, 1.18, 1.18]} radius={0.14}>
@@ -77,15 +80,16 @@ function TechCoreSculpture({ accent, secondary, boostRef }: SceneProps) {
             reflectivity={1}
           />
         </RoundedSlab>
-        <RoundedSlab args={[1.22, 1.22, 1.22]} radius={0.14}>
-          <meshBasicMaterial color="#d8f6ff" wireframe transparent opacity={0.34} />
-        </RoundedSlab>
+        <mesh>
+          <boxGeometry args={[1.1,1.1,1.1]}/>
+          <meshBasicMaterial color="#cbfeff" wireframe transparent opacity={.4}/>
+        </mesh>
         <mesh ref={innerRef}>
           <octahedronGeometry args={[0.5, 0]} />
           <meshPhysicalMaterial
             color="#ffffff"
             emissive={accent}
-            emissiveIntensity={1.45}
+            emissiveIntensity={.32}
             metalness={0.85}
             roughness={0.08}
             clearcoat={1}
@@ -101,34 +105,33 @@ function TechCoreSculpture({ accent, secondary, boostRef }: SceneProps) {
       <EnergyPulseArc start={[1.0, -0.68, -0.55]} end={[0.35, 0.2, -0.15]} midOffset={0.42} color="#5eead4" speed={0.52} phase={0.5} boostRef={boostRef} />
 
       <group ref={satsRef}>
-        <group position={[-1.72, 0.56, 0.52]} rotation={[0.08, 0.52, -0.06]}>
+        <group position={[-1.51, 0.73, 0.26]} rotation={[0.08, 0.52, -0.06]}>
           <RoundedSlab args={[0.96, 0.68, 0.06]} radius={0.055}>
             <meshPhysicalMaterial color="#071e3e" metalness={0.78} roughness={0.18} clearcoat={1} />
           </RoundedSlab>
           <mesh position={[0, 0, 0.032]}>
             <planeGeometry args={[0.88, 0.6]} />
-            <meshBasicMaterial map={codeTex} />
+            <meshBasicMaterial toneMapped={false} map={codeTex} />
           </mesh>
         </group>
 
-        <group position={[1.7, 0.72, -0.2]} rotation={[-0.06, -0.48, 0.05]}>
+        <group position={[1.54, .9, -.02]} rotation={[-0.06, -0.48, 0.05]}>
           <RoundedSlab args={[0.98, 0.64, 0.06]} radius={0.055}>
             <meshPhysicalMaterial color="#dceeff" metalness={0.35} roughness={0.14} clearcoat={1} />
           </RoundedSlab>
           <mesh position={[0, 0, 0.032]}>
             <planeGeometry args={[0.9, 0.56]} />
-            <meshBasicMaterial map={uiTex} />
+            <meshBasicMaterial toneMapped={false} map={uiTex} />
           </mesh>
         </group>
       </group>
 
-      <MicroParticles color={secondary} radius={2.25} count={48} />
     </group>
   );
 }
 
 /* ---------------- 2. GLOBE (About global reach) ---------------- */
-function GlobeSculpture({ accent, secondary, boostRef }: SceneProps) {
+function GlobeSculpture({ secondary, boostRef }: SceneProps) {
   const earthRef = useRef<THREE.Group>(null);
   const satsRef = useRef<THREE.Group>(null);
   const earthTex = useEarthTexture();
@@ -157,12 +160,13 @@ function GlobeSculpture({ accent, secondary, boostRef }: SceneProps) {
 
   return (
     <group>
-      <SoftHalo color={secondary} size={3.4} opacity={0.34} />
+      <SoftHalo color={secondary} size={3.4} opacity={.07} />
 
-      <group ref={earthRef}>
+      <group ref={earthRef} rotation={[0,-2.46,0]}>
         <mesh>
           <sphereGeometry args={[1.26, 64, 64]} />
           <meshPhysicalMaterial
+            emissive="#1a71b3" emissiveMap={earthTex} emissiveIntensity={.48}
             map={earthTex}
             metalness={0.35}
             roughness={0.22}
@@ -174,6 +178,7 @@ function GlobeSculpture({ accent, secondary, boostRef }: SceneProps) {
         <FresnelGlow radius={1.36} color="#5eead4" intensity={1.1} power={2.8} />
         <FresnelGlow radius={1.42} color={secondary} intensity={0.9} power={3.4} />
 
+        <SoftHalo size={.43} position={hqPos} color="#49ffd8" opacity={.07}/>
         <mesh position={hqPos}>
           <sphereGeometry args={[0.075, 16, 16]} />
           <meshStandardMaterial color="#ffffff" emissive="#5eead4" emissiveIntensity={2.2} />
@@ -194,7 +199,7 @@ function GlobeSculpture({ accent, secondary, boostRef }: SceneProps) {
               />
               <mesh position={endPos}>
                 <sphereGeometry args={[0.046, 12, 12]} />
-                <meshStandardMaterial color="#ffffff" emissive={secondary} emissiveIntensity={1.6} />
+                <meshStandardMaterial color="#ffffff" emissive={secondary} emissiveIntensity={.32} />
               </mesh>
             </group>
           );
@@ -216,16 +221,16 @@ function GlobeSculpture({ accent, secondary, boostRef }: SceneProps) {
               <RoundedSlab args={[0.26, 0.26, 0.26]} radius={0.06}>
                 <meshPhysicalMaterial color="#eaf6ff" metalness={0.55} roughness={0.14} clearcoat={1} />
               </RoundedSlab>
+              {[-1,1].map(side=><Inlay key={side} at={[side*.25,0,0]} size={[.21,.14]} color="#1250b5"/>)}
               <mesh position={[0, 0, 0.14]}>
                 <sphereGeometry args={[0.042, 10, 10]} />
-                <meshStandardMaterial color="#ffffff" emissive="#5eead4" emissiveIntensity={1.8} />
+                <meshStandardMaterial color="#ffffff" emissive="#5eead4" emissiveIntensity={.32} />
               </mesh>
             </group>
           );
         })}
       </group>
 
-      <MicroParticles color={accent} radius={2.3} count={44} />
     </group>
   );
 }
@@ -252,8 +257,11 @@ function SystemsSculpture({ accent, secondary, boostRef, category = "All" }: Sce
     <group position={[0, -0.18, 0]}>
       <CircuitPedestal y={-1.14} size={1.92} accent={accent} dark />
       <CircuitPedestal y={-0.91} size={1.5} accent={secondary} dark={false} />
-      <SoftHalo color={secondary} size={2.6} position={[0, 0.44, -0.2]} opacity={0.4} />
+      <SoftHalo color={secondary} size={2.6} position={[0, 0.44, -0.2]} opacity={.07} />
 
+      <group position={[0,-.76,0]} rotation={[-Math.PI/2,0,0]}>
+        <Dial radius={.74} color={secondary}/>
+      </group>
       <group ref={heroRef} position={[0, 0.44, 0]}>
         {category === "AI & Data" ? (
           <>
@@ -267,7 +275,7 @@ function SystemsSculpture({ accent, secondary, boostRef, category = "All" }: Sce
             </mesh>
             <mesh ref={subRef}>
               <dodecahedronGeometry args={[0.46, 0]} />
-              <meshPhysicalMaterial color="#ffffff" emissive={accent} emissiveIntensity={1.5} metalness={0.85} roughness={0.08} />
+              <meshPhysicalMaterial color="#ffffff" emissive={accent} emissiveIntensity={.32} metalness={0.85} roughness={0.08} />
             </mesh>
             <FresnelGlow radius={1.08} color={secondary} intensity={1.1} power={2.6} />
           </>
@@ -275,7 +283,7 @@ function SystemsSculpture({ accent, secondary, boostRef, category = "All" }: Sce
           <>
             <mesh>
               <octahedronGeometry args={[1.05, 0]} />
-              <meshPhysicalMaterial color="#07224d" metalness={0.82} roughness={0.14} clearcoat={1} />
+              <Alloy dark color="#24344a"/>
             </mesh>
             <mesh>
               <octahedronGeometry args={[1.12, 0]} />
@@ -283,7 +291,7 @@ function SystemsSculpture({ accent, secondary, boostRef, category = "All" }: Sce
             </mesh>
             <mesh ref={subRef}>
               <sphereGeometry args={[0.38, 28, 28]} />
-              <meshStandardMaterial color="#5eead4" emissive="#2dd4bf" emissiveIntensity={1.6} />
+              <meshStandardMaterial color="#5eead4" emissive="#2dd4bf" emissiveIntensity={.32} />
             </mesh>
             <FresnelGlow radius={1.18} color="#5eead4" intensity={1.0} power={2.8} />
           </>
@@ -307,7 +315,7 @@ function SystemsSculpture({ accent, secondary, boostRef, category = "All" }: Sce
               </RoundedSlab>
               <mesh>
                 <octahedronGeometry args={[0.3, 0]} />
-                <meshStandardMaterial color="#ffffff" emissive={accent} emissiveIntensity={1.6} />
+                <meshStandardMaterial color="#ffffff" emissive={accent} emissiveIntensity={.32} />
               </mesh>
             </group>
             <FresnelGlow radius={1.08} color={secondary} intensity={0.95} power={2.8} />
@@ -317,138 +325,16 @@ function SystemsSculpture({ accent, secondary, boostRef, category = "All" }: Sce
 
       <OrbitTrack radius={1.52} tube={0.017} color={secondary} rotation={[1.28, 0.3, 0]} speed={0.45} boostRef={boostRef} />
       <OrbitTrack radius={1.8} tube={0.012} color="#5eead4" rotation={[1.15, -0.45, 0.2]} speed={-0.32} boostRef={boostRef} opacity={0.72} />
-      <MicroParticles color={secondary} radius={2.2} count={44} />
-    </group>
-  );
-}
-
-/* ---------------- 4. TEAM (About studio collaboration) ---------------- */
-function TeamSculpture({ accent, secondary, boostRef }: SceneProps) {
-  const orbitRef = useRef<THREE.Group>(null);
-  const coreRef = useRef<THREE.Mesh>(null);
-
-  useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05);
-    const mult = 1 + boostRef.current * 2.2;
-    if (orbitRef.current) orbitRef.current.rotation.y += dt * 0.25 * mult;
-    if (coreRef.current) {
-      coreRef.current.rotation.x += dt * 0.4 * mult;
-      coreRef.current.rotation.y -= dt * 0.55 * mult;
-    }
-  });
-
-  const nodes = [
-    { pos: [-1.18, -0.05, 0.55] as [number, number, number], color: "#0b4ea2", scale: [0.68, 0.96, 0.68] as [number, number, number] },
-    { pos: [1.18, 0.14, 0.4] as [number, number, number], color: "#0d9488", scale: [0.64, 0.86, 0.64] as [number, number, number] },
-    { pos: [0, 0.22, -1.08] as [number, number, number], color: "#071f47", scale: [0.72, 1.12, 0.72] as [number, number, number] },
-  ];
-
-  return (
-    <group position={[0, -0.1, 0]}>
-      <CircuitPedestal y={-1.08} size={2.05} accent={accent} dark />
-      <SoftHalo color={secondary} size={2.4} position={[0, 0.32, -0.1]} opacity={0.38} />
-
-      <mesh ref={coreRef} position={[0, 0.34, 0]}>
-        <icosahedronGeometry args={[0.46, 0]} />
-        <meshPhysicalMaterial color="#ffffff" emissive={secondary} emissiveIntensity={1.45} metalness={0.8} roughness={0.08} />
-      </mesh>
-      <FresnelGlow radius={0.62} color={secondary} intensity={1.2} power={2.4} />
-
-      <group ref={orbitRef}>
-        {nodes.map((node, i) => (
-          <group key={i} position={node.pos}>
-            <RoundedSlab args={node.scale} radius={0.12} position={[0, node.scale[1] * 0.5 - 0.55, 0]}>
-              <meshPhysicalMaterial
-                color={node.color}
-                metalness={0.62}
-                roughness={0.16}
-                clearcoat={1}
-                clearcoatRoughness={0.06}
-              />
-            </RoundedSlab>
-            <mesh position={[0, node.scale[1] + 0.22 - 0.55, 0]}>
-              <sphereGeometry args={[0.23, 28, 28]} />
-              <meshPhysicalMaterial color="#f2fbff" metalness={0.35} roughness={0.1} clearcoat={1} />
-            </mesh>
-          </group>
-        ))}
-        <EnergyPulseArc start={[-1.18, 0.3, 0.55]} end={[1.18, 0.42, 0.4]} midOffset={0.5} color={secondary} speed={0.42} boostRef={boostRef} />
-        <EnergyPulseArc start={[1.18, 0.42, 0.4]} end={[0, 0.6, -1.08]} midOffset={0.45} color="#5eead4" speed={0.48} phase={0.33} boostRef={boostRef} />
-        <EnergyPulseArc start={[0, 0.6, -1.08]} end={[-1.18, 0.3, 0.55]} midOffset={0.45} color="#7dd3fc" speed={0.4} phase={0.66} boostRef={boostRef} />
-      </group>
-
-      <OrbitTrack radius={1.66} tube={0.017} color={secondary} rotation={[1.36, 0.22, 0]} speed={0.42} boostRef={boostRef} />
-      <OrbitTrack radius={1.92} tube={0.012} color="#5eead4" rotation={[1.18, -0.4, 0.15]} speed={-0.3} boostRef={boostRef} opacity={0.72} />
-      <MicroParticles color={secondary} radius={2.25} count={44} />
     </group>
   );
 }
 
 /* ---------------- 5. PORTFOLIO (Projects) ---------------- */
-function PortfolioSculpture({ accent, secondary, boostRef }: SceneProps) {
-  const stackRef = useRef<THREE.Group>(null);
-  const orbRef = useRef<THREE.Mesh>(null);
-  const uiTex = useBrowserUITexture(accent);
-
-  useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.05);
-    if (stackRef.current) {
-      stackRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.62) * 0.2 + boostRef.current * 0.85;
-    }
-    if (orbRef.current) {
-      orbRef.current.rotation.y += dt * (0.7 + boostRef.current * 2);
-      orbRef.current.position.y = 0.88 + Math.sin(state.clock.elapsedTime * 1.8) * 0.09;
-    }
-  });
-
-  return (
-    <group>
-      <SoftHalo color={secondary} size={2.9} position={[0, 0.1, -0.4]} opacity={0.35} />
-      <group ref={stackRef}>
-        <RoundedSlab args={[2.16, 1.42, 0.08]} radius={0.1} position={[-0.42, 0.14, -0.58]} rotation={[0.04, 0.26, -0.06]}>
-          <meshPhysicalMaterial color={secondary} transparent opacity={0.34} metalness={0.2} roughness={0.08} clearcoat={1} />
-        </RoundedSlab>
-
-        <group position={[0.06, -0.04, 0]} rotation={[0.03, -0.14, 0.02]}>
-          <RoundedSlab args={[2.32, 1.5, 0.13]} radius={0.09}>
-            <meshPhysicalMaterial color="#061e42" metalness={0.78} roughness={0.18} clearcoat={1} />
-          </RoundedSlab>
-          <mesh position={[0, 0, 0.068]}>
-            <planeGeometry args={[2.16, 1.35]} />
-            <meshBasicMaterial map={uiTex} />
-          </mesh>
-          {[0.36, 0.58, 0.48, 0.78, 0.66].map((h, i) => (
-            <RoundedSlab key={i} args={[0.17, h, 0.16]} radius={0.035} position={[-0.42 + i * 0.26, -0.48 + h * 0.5, 0.22]}>
-              <meshPhysicalMaterial
-                color={i === 3 ? "#5eead4" : i % 2 ? accent : secondary}
-                emissive={i === 3 ? "#2dd4bf" : accent}
-                emissiveIntensity={0.32}
-                metalness={0.48}
-                roughness={0.12}
-                clearcoat={1}
-              />
-            </RoundedSlab>
-          ))}
-        </group>
-
-        <RoundedSlab args={[1.08, 0.34, 0.09]} radius={0.12} position={[-0.78, -0.82, 0.68]} rotation={[-0.08, 0.2, 0.04]}>
-          <meshPhysicalMaterial color="#eef9ff" metalness={0.35} roughness={0.12} clearcoat={1} />
-        </RoundedSlab>
-
-        <mesh ref={orbRef} position={[1.22, 0.88, 0.54]}>
-          <octahedronGeometry args={[0.3, 0]} />
-          <meshPhysicalMaterial color="#ffffff" emissive={accent} emissiveIntensity={1.4} metalness={0.85} roughness={0.08} />
-        </mesh>
-      </group>
-
-      <OrbitTrack radius={1.82} tube={0.016} color={secondary} rotation={[1.3, -0.28, 0.08]} speed={0.32} boostRef={boostRef} />
-      <MicroParticles color={accent} radius={2.25} count={40} />
-    </group>
-  );
+function PortfolioSculpture(props: SceneProps) {
+  return <Workshop {...props} variant="portfolio"/>;
 }
 
-/* ---------------- 6. JOURNAL (Blog) ---------------- */
-function JournalSculpture({ accent, secondary, boostRef }: SceneProps) {
+function JournalSculpture({ accent, secondary, boostRef, cover }: SceneProps) {
   const fanRef = useRef<THREE.Group>(null);
   const prismRef = useRef<THREE.Mesh>(null);
   const docTex = useDocumentTexture("INSIGHTS", accent);
@@ -464,13 +350,13 @@ function JournalSculpture({ accent, secondary, boostRef }: SceneProps) {
 
   return (
     <group>
-      <SoftHalo color={secondary} size={2.6} position={[0, 0.4, -0.2]} opacity={0.38} />
-      <group ref={fanRef} position={[0, -0.18, 0]}>
+      <SoftHalo color={secondary} size={2.6} position={[0, 0.4, -0.2]} opacity={.07} />
+      <group ref={fanRef} position={[0, -.04, 0]} scale={1.27}>
         {[-0.36, -0.18, 0, 0.18, 0.36].map((angle, i) => (
           <group
             key={i}
-            position={[Math.sin(angle) * 0.58, (2 - Math.abs(i - 2)) * 0.08, -Math.abs(i - 2) * 0.15]}
-            rotation={[0.06, angle * 1.12, -angle * 0.22]}
+            position={[Math.sin(angle) * 1.76, (2 - Math.abs(i - 2)) * 0.08, -Math.abs(i - 2) * 0.15]}
+            rotation={[0.06, -angle * .82, -angle * .82]}
           >
             <RoundedSlab args={[1.08, 1.46, 0.075]} radius={0.055}>
               <meshPhysicalMaterial
@@ -482,29 +368,39 @@ function JournalSculpture({ accent, secondary, boostRef }: SceneProps) {
                 clearcoat={1}
               />
             </RoundedSlab>
+            {i === 2 && <Print src={cover} size={[.82,.52]} at={[0,-.055,.047]} placeholder={docTex}/>}
             {i === 2 && (
               <mesh position={[0, 0, 0.04]}>
                 <planeGeometry args={[0.96, 1.32]} />
-                <meshBasicMaterial map={docTex} />
+                <meshBasicMaterial toneMapped={false} map={docTex} />
               </mesh>
             )}
           </group>
         ))}
 
-        <mesh ref={prismRef} position={[0, 1.2, 0.28]}>
+        <group position={[.6,-.17,.26]} rotation={[0,.12,-.53]}>
+          <RoundedSlab args={[.106,1.09,.106]} radius={.048}>
+            <meshPhysicalMaterial color="#185cba" clearcoat={1} metalness={.68} roughness={.22}/>
+          </RoundedSlab>
+          <mesh position={[0,-.62,0]} rotation={[Math.PI,0,0]}>
+            <coneGeometry args={[.056,.17,18]}/>
+            <meshStandardMaterial color="#c7e9ff" metalness={.83} roughness={.21}/>
+          </mesh>
+          <Inlay at={[0,.36,.052]} size={[.11,.034]}/>
+          <Inlay at={[.05,.29,.052]} size={[.025,.31]}/>
+        </group>
+        <mesh ref={prismRef} position={[-.83, .83, .24]} scale={.58}>
           <octahedronGeometry args={[0.34, 0]} />
-          <meshPhysicalMaterial color="#ffffff" emissive={secondary} emissiveIntensity={1.5} metalness={0.8} roughness={0.08} />
+          <meshPhysicalMaterial color="#12589e" emissive={secondary} emissiveIntensity={.12} metalness={.46} roughness={.23} clearcoat={1} />
         </mesh>
       </group>
 
-      <OrbitTrack radius={1.68} tube={0.016} color={accent} rotation={[1.38, 0.25, 0]} speed={0.38} boostRef={boostRef} />
-      <MicroParticles color={secondary} radius={2.25} count={42} />
     </group>
   );
 }
 
 /* ---------------- 7. PRIVACY (3D Extruded Titanium Shield & Vault) ---------------- */
-function PrivacySculpture({ accent, secondary, boostRef }: SceneProps) {
+function PrivacySculpture({ secondary, boostRef }: SceneProps) {
   const shieldRef = useRef<THREE.Group>(null);
 
   const shieldGeo = useMemo(() => {
@@ -538,7 +434,7 @@ function PrivacySculpture({ accent, secondary, boostRef }: SceneProps) {
 
   return (
     <group>
-      <SoftHalo color="#5eead4" size={2.8} opacity={0.36} />
+      <SoftHalo color="#5eead4" size={2.8} opacity={.07} />
       <group ref={shieldRef}>
         <mesh geometry={shieldGeo}>
           <meshPhysicalMaterial color="#07224d" metalness={0.82} roughness={0.16} clearcoat={1} clearcoatRoughness={0.06} />
@@ -554,6 +450,10 @@ function PrivacySculpture({ accent, secondary, boostRef }: SceneProps) {
           <torusGeometry args={[0.24, 0.068, 20, 48, Math.PI]} />
           <meshPhysicalMaterial color="#f0faff" metalness={0.95} roughness={0.12} clearcoat={1} />
         </mesh>
+        <group position={[0,-.08,.33]}>
+          <Dial radius={.68} color="#74fff6" speed={-.24}/>
+        </group>
+        <Inlay at={[0,-.24,.475]} size={[.07,.16]} color="#092457"/>
         <mesh position={[0, -0.14, 0.49]}>
           <sphereGeometry args={[0.095, 18, 18]} />
           <meshStandardMaterial color="#ffffff" emissive="#5eead4" emissiveIntensity={2.0} />
@@ -562,7 +462,6 @@ function PrivacySculpture({ accent, secondary, boostRef }: SceneProps) {
 
       <OrbitTrack radius={1.7} tube={0.017} color={secondary} rotation={[1.28, 0.35, 0]} speed={0.45} boostRef={boostRef} />
       <OrbitTrack radius={1.96} tube={0.012} color="#5eead4" rotation={[1.15, -0.45, 0.15]} speed={-0.32} boostRef={boostRef} opacity={0.72} />
-      <MicroParticles color={accent} radius={2.25} count={40} />
     </group>
   );
 }
@@ -581,18 +480,18 @@ function TermsSculpture({ accent, secondary, boostRef }: SceneProps) {
 
   return (
     <group>
-      <SoftHalo color={secondary} size={2.7} opacity={0.34} />
+      <SoftHalo color={secondary} size={2.7} opacity={.07} />
       <group ref={slabRef}>
         <RoundedSlab args={[1.66, 2.1, 0.09]} radius={0.08} position={[-0.22, -0.06, -0.26]} rotation={[0.05, 0.16, -0.06]}>
           <meshPhysicalMaterial color={secondary} transparent opacity={0.34} metalness={0.2} roughness={0.08} clearcoat={1} />
         </RoundedSlab>
         <group position={[0.06, 0, 0]} rotation={[0.03, -0.08, 0.02]}>
           <RoundedSlab args={[1.68, 2.12, 0.13]} radius={0.08}>
-            <meshPhysicalMaterial color="#07224d" metalness={0.78} roughness={0.18} clearcoat={1} />
+            <Alloy dark color="#24344a"/>
           </RoundedSlab>
           <mesh position={[0, 0, 0.068]}>
             <planeGeometry args={[1.5, 1.94]} />
-            <meshBasicMaterial map={docTex} />
+            <meshBasicMaterial toneMapped={false} map={docTex} />
           </mesh>
         </group>
 
@@ -600,14 +499,14 @@ function TermsSculpture({ accent, secondary, boostRef }: SceneProps) {
           <torusGeometry args={[0.33, 0.065, 20, 8]} />
           <meshPhysicalMaterial color="#5eead4" emissive={accent} emissiveIntensity={0.85} metalness={0.8} roughness={0.12} clearcoat={1} />
         </mesh>
-        <mesh position={[0.7, -0.68, 0.24]}>
-          <sphereGeometry args={[0.17, 24, 24]} />
-          <meshStandardMaterial color="#ffffff" emissive={secondary} emissiveIntensity={1.5} />
+        <Trace points={[[.56,-.68,.32],[.66,-.78,.32],[.85,-.55,.32]]} color="#cafff7" width={.036}/>
+        <mesh position={[.7,-.68,.24]} rotation={[Math.PI/2,0,0]}>
+          <cylinderGeometry args={[.32,.32,.1,36]}/>
+          <meshStandardMaterial color="#087587" metalness={.46} roughness={.28}/>
         </mesh>
       </group>
 
       <OrbitTrack radius={1.76} tube={0.015} color={secondary} rotation={[1.3, 0.28, 0]} speed={0.35} boostRef={boostRef} />
-      <MicroParticles color={secondary} radius={2.25} count={38} />
     </group>
   );
 }
@@ -632,13 +531,18 @@ function NotFoundSculpture({ accent, secondary, boostRef }: SceneProps) {
 
   return (
     <group>
-      <SoftHalo color="#fb7185" size={2.2} opacity={0.3} />
-      <SoftHalo color={secondary} size={3.1} opacity={0.28} />
+      <SoftHalo color="#fb7185" size={2.2} opacity={.07} />
+      <SoftHalo color={secondary} size={3.1} opacity={.07} />
 
+      <group position={[0,0,.85]}>
+        <Dial radius={.57} speed={.84} color="#ff92ab"/>
+        <Trace points={[[0,.23,0],[0,-.04,0]]} width={.055} color="#ff4169"/>
+        <mesh position={[0,-.21,0]}><sphereGeometry args={[.06,12,12]}/><meshBasicMaterial color="#ff4169"/></mesh>
+      </group>
       <group ref={coreRef}>
         <mesh>
           <icosahedronGeometry args={[0.8, 0]} />
-          <meshPhysicalMaterial color="#07224d" metalness={0.84} roughness={0.14} clearcoat={1} />
+          <Alloy dark color="#24344a"/>
         </mesh>
         <mesh>
           <icosahedronGeometry args={[0.87, 0]} />
@@ -673,7 +577,6 @@ function NotFoundSculpture({ accent, secondary, boostRef }: SceneProps) {
         ))}
       </group>
 
-      <MicroParticles color={secondary} radius={2.3} count={48} />
     </group>
   );
 }
@@ -685,7 +588,7 @@ export default function SceneRouter({ name, ...props }: SceneProps & { name: Sce
     case "globe":
       return <GlobeSculpture {...props} />;
     case "team":
-      return <TeamSculpture {...props} />;
+      return <Workshop {...props} />;
     case "systems":
       return <SystemsSculpture {...props} />;
     case "portfolio":

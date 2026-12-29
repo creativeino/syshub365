@@ -64,7 +64,7 @@ export default async function CaseStudy({ params }: Props) {
               <a href="#overview" className="hero-button inline-flex"><ButtonLabel>Project overview ↓</ButtonLabel></a>
             </div>
           </div>
-          <ServiceArt scene="portfolio" icon={projectIcons[slug]} />
+          <ServiceArt scene="portfolio" cover={`/projects/${project.image}.webp`} icon={projectIcons[slug]} />
         </section>
         <section id="overview" className="grid scroll-mt-28 gap-10 py-10 lg:grid-cols-[2fr_1fr]">
           <div>

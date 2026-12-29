@@ -3,7 +3,7 @@ import type { Category } from "@/components/art/Systems";
 
 type Props =
   | { scene?: "systems"; icon: string; category?: Category }
-  | { scene: "portfolio" | "journal"; icon: string }
+  | { scene: "portfolio" | "journal"; icon: string; cover: string }
   | { scene: "privacy" | "terms" };
 
 export default function ServiceArt(props: Props) {
@@ -16,5 +16,5 @@ export default function ServiceArt(props: Props) {
       />
     );
   }
-  return <Illustration3D scene={props.scene} className="service-art" />;
+  return <Illustration3D cover={"cover" in props ? props.cover : undefined} scene={props.scene} className="service-art" />;
 }

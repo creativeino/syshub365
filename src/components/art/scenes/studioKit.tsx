@@ -14,9 +14,15 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 export function attachStudioEnvironment(gl: THREE.WebGLRenderer, scene: THREE.Scene) {
   const pmrem = new THREE.PMREMGenerator(gl);
   const room = new RoomEnvironment();
-  const envRT = pmrem.fromScene(room, 0.04);
+  for (const x of [-3,3]) {
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(.75,4),new THREE.MeshBasicMaterial({color:new THREE.Color(5,5,5)}));
+    panel.position.set(x,1.4,x > 0 ? -2 : 2);
+    panel.lookAt(0,0,0);
+    room.add(panel);
+  }
+  const envRT = pmrem.fromScene(room,.025);
   scene.environment = envRT.texture;
-  scene.environmentIntensity = 0.95;
+  scene.environmentIntensity = .71;
 
   return () => {
     scene.environment = null;
@@ -37,7 +43,7 @@ export function attachStudioEnvironment(gl: THREE.WebGLRenderer, scene: THREE.Sc
 export function RoundedSlab({
   args,
   radius = 0.06,
-  smoothness = 4,
+  smoothness = 3,
   position,
   rotation,
   children,
@@ -195,7 +201,7 @@ export function EnergyPulseArc({
     const e = new THREE.Vector3(...end);
     const m = s.clone().add(e).multiplyScalar(0.5);
     if (m.lengthSq() > 0.001) {
-      m.normalize().multiplyScalar(m.length() + midOffset);
+      m.setLength(Math.max(s.length(), e.length()) + midOffset);
     } else {
       m.y += midOffset;
     }
@@ -273,7 +279,7 @@ export function OrbitTrack({
     <group rotation={rotation}>
       <group ref={grpRef}>
         <mesh>
-          <torusGeometry args={[radius, tube, 16, 108]} />
+          <torusGeometry args={[radius, tube * .64, 8, 112]} />
           <meshPhysicalMaterial
             color={ringColor}
             emissive={color}
@@ -282,11 +288,17 @@ export function OrbitTrack({
             roughness={0.14}
             clearcoat={1}
             transparent
-            opacity={opacity}
+            opacity={opacity * .68}
+            depthWrite={false}
           />
+        </mesh>
+        <mesh rotation={[0,0, speed < 0 ? 0 : -.48]}>
+          <torusGeometry args={[radius, tube * 1.25, 6, 24, .48]}/>
+          <meshBasicMaterial color={color} transparent opacity={.85} depthWrite={false}/>
         </mesh>
         {withPearl && (
           <group position={[radius, 0, 0]}>
+            <SoftHalo size={pearlSize * 6} color={color} opacity={.62}/>
             <mesh>
               <sphereGeometry args={[pearlSize, 16, 16]} />
               <meshStandardMaterial color="#ffffff" emissive={color} emissiveIntensity={2.1} />
@@ -308,9 +320,9 @@ export function MicroParticles({ color = "#38bdf8", count = 52, radius = 2.25 }:
       const t = (i + 0.5) / count;
       const phi = Math.acos(1 - 2 * t);
       const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-      const r = radius + (i % 5) * 0.2;
+      const r = radius * (.78 + (i % 5) * .048);
       arr[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      arr[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.82;
+      arr[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta) * 0.71;
       arr[i * 3 + 2] = r * Math.cos(phi);
     }
     return arr;
@@ -325,7 +337,7 @@ export function MicroParticles({ color = "#38bdf8", count = 52, radius = 2.25 }:
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <pointsMaterial size={0.036} color={color} transparent opacity={0.72} sizeAttenuation />
+      <pointsMaterial size={0.026} color={color} transparent opacity={0.52} depthWrite={false} sizeAttenuation />
     </points>
   );
 }

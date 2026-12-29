@@ -48,7 +48,7 @@ export default async function Article({ params }: Props) {
             <p className="text-slate-600">By SysHub365 · {post.date}</p>
             </div>
             <div className="mx-auto w-full max-w-72">
-              <ServiceArt scene="journal" icon={topicIcons[post.category] ?? topicIcons["Web Systems"]} />
+              <ServiceArt scene="journal" cover={post.image} icon={topicIcons[post.category] ?? topicIcons["Web Systems"]} />
             </div>
           </header>
           <div className="relative aspect-[2/1] overflow-hidden rounded-3xl shadow-lg">

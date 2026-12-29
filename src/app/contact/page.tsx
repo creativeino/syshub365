@@ -1,3 +1,4 @@
+import styles from "./Phone.module.css";
 import ButtonLabel from "@/components/ButtonLabel";
 import BackLink from "@/components/BackLink";
 import PageHeading from "@/components/PageHeading";
@@ -7,7 +8,7 @@ export const metadata = { title: "Contact — Karachi, Pakistan" };
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-[#f4f8fc] text-[#020c21]">
+    <div className={`${styles.page} min-h-screen bg-[#f4f8fc] text-[#020c21]`}>
       <main className="mx-auto max-w-7xl px-4 pt-32 pb-16 sm:px-6 lg:px-10">
         <BackLink />
         <header className="flex flex-wrap items-end justify-between gap-4">

@@ -23,7 +23,7 @@ export default function ProjectsPage() {
             <p>See how we help teams route shipments, interpret medical data and build brands, from the first sketch to launch.</p>
             <a className="hero-button inline-flex" href="#portfolio"><ButtonLabel>Explore projects ↓</ButtonLabel></a>
           </div>
-          <ServiceArt scene="portfolio" icon="M3 5h7l2 3h9v12H3ZM8 14l2 2 5-5" />
+          <ServiceArt scene="portfolio" cover={`/projects/${cases[0].image}.webp`} icon="M3 5h7l2 3h9v12H3ZM8 14l2 2 5-5" />
         </section>
         <Gallery projects={cases.map(({ title, slug, image, group, category, cardSummary }) => (
           { title, slug, image, group, category, cardSummary }

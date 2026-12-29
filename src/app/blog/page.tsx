@@ -20,7 +20,7 @@ export default function Blog() {
             <p>Explore how our teams design interfaces, build reliable software and bring new products to market.</p>
             <Link href={posts[0].href} className="hero-button inline-flex"><ButtonLabel arrow>Read featured article</ButtonLabel></Link>
           </div>
-          <ServiceArt scene="journal" icon="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1" />
+          <ServiceArt scene="journal" cover={posts[0].image} icon="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1" />
         </section>
         <Articles />
       </main>

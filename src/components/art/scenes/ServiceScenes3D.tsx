@@ -3,13 +3,14 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { Alloy, Lens } from "./Materials";
+import { Dial, Inlay, Trace, Waveform } from "./Details";
+import { Headset, Column, Conversion, Broadcast, Fingerprint, PenTool } from "./Mechanisms";
 import type { SceneRigProps } from "../Scene3D";
 import {
   CircuitPedestal,
   EnergyPulseArc,
   FresnelGlow,
-  MicroParticles,
-  OrbitTrack,
   RoundedSlab,
   SoftHalo,
   useBrowserUITexture,
@@ -31,7 +32,7 @@ function WebScene({ accent, secondary, boostRef }: SceneRigProps) {
 
   return (
     <group>
-      <SoftHalo color={secondary} size={2.9} position={[0, 0.08, -0.35]} opacity={0.36} />
+      <SoftHalo color={secondary} size={2.9} position={[0, 0.08, -0.35]} opacity={.07} />
       <group ref={ref}>
         <RoundedSlab args={[2.16, 1.42, 0.08]} radius={0.1} position={[-0.36, 0.16, -0.45]} rotation={[0.04, 0.22, -0.05]}>
           <meshPhysicalMaterial color={secondary} transparent opacity={0.34} metalness={0.22} roughness={0.08} clearcoat={1} />
@@ -40,10 +41,18 @@ function WebScene({ accent, secondary, boostRef }: SceneRigProps) {
           <RoundedSlab args={[2.28, 1.48, 0.12]} radius={0.09}>
             <meshPhysicalMaterial color="#071f42" metalness={0.8} roughness={0.18} clearcoat={1} />
           </RoundedSlab>
+          <Lens width={2.14} height={1.33} depth={.07}/>
           <mesh position={[0, 0, 0.064]}>
             <planeGeometry args={[2.12, 1.32]} />
-            <meshBasicMaterial map={uiTex} />
+            <meshBasicMaterial toneMapped={false} map={uiTex} />
           </mesh>
+        </group>
+        <group position={[-.99,.7,.26]} rotation={[0,.25,.12]}>
+          <RoundedSlab args={[.85,.62,.14]} radius={.069}>
+            <meshPhysicalMaterial color="#0077d4" clearcoat={1} roughness={.24}/>
+          </RoundedSlab>
+          {[-1,1].map(s=><Trace key={s} color="#ecfbff" width={.031} points={[[s*.17,.11,.09],[s*.29,0,.09],[s*.17,-.11,.09]]}/>)}
+          <Trace points={[[.055,.16,.09],[-.055,-.16,.09]]} width={.028}/>
         </group>
         {/* Floating code pane lifting off front-right */}
         <group position={[0.96, -0.44, 0.42]} rotation={[-0.06, -0.28, 0.05]}>
@@ -52,12 +61,10 @@ function WebScene({ accent, secondary, boostRef }: SceneRigProps) {
           </RoundedSlab>
           <mesh position={[0, 0, 0.032]}>
             <planeGeometry args={[0.98, 0.65]} />
-            <meshBasicMaterial map={codeTex} />
+            <meshBasicMaterial toneMapped={false} map={codeTex} />
           </mesh>
         </group>
       </group>
-      <OrbitTrack radius={1.8} tube={0.016} color={secondary} rotation={[1.28, -0.25, 0]} boostRef={boostRef} />
-      <MicroParticles color={secondary} radius={2.25} count={40} />
     </group>
   );
 }
@@ -76,32 +83,44 @@ function MobileScene({ accent, secondary, boostRef }: SceneRigProps) {
 
   return (
     <group>
-      <SoftHalo color={secondary} size={2.8} position={[0, 0.05, -0.3]} opacity={0.38} />
+      <SoftHalo color={secondary} size={2.8} position={[0, 0.05, -0.3]} opacity={.07} />
       <group ref={ref}>
         {/* Milled titanium chassis */}
         <RoundedSlab args={[1.24, 2.34, 0.16]} radius={0.2}>
-          <meshPhysicalMaterial color="#0a244a" metalness={0.88} roughness={0.16} clearcoat={1} clearcoatRoughness={0.06} />
+          <Alloy color="#777e87"/>
         </RoundedSlab>
-        {/* Crisp edge display */}
+        {[.39,.09].map(y=><RoundedSlab key={y} args={[.04,.22,.072]} radius={.016} position={[-.622,y,0]}>
+          <meshStandardMaterial color="#aec6e7" metalness={.8}/>
+        </RoundedSlab>)}
+        <Lens width={1.09} height={2.15} depth={.086}/>
+        <RoundedSlab args={[.31,.074,.04]} radius={.019} position={[0,.99,.099]}>
+          <meshStandardMaterial color="#090b0e"/>
+        </RoundedSlab>
+        <mesh position={[.1,.99,.12]}><circleGeometry args={[.023,18]}/><meshStandardMaterial color="#22374a" metalness={.85}/></mesh>
         <mesh position={[0, 0, 0.083]}>
           <planeGeometry args={[1.08, 2.14]} />
-          <meshBasicMaterial map={mobileTex} />
+          <meshBasicMaterial toneMapped={false} map={mobileTex} />
         </mesh>
         {/* Floating glass notification card lifting off top-right */}
         <RoundedSlab args={[1.0, 0.42, 0.07]} radius={0.09} position={[0.58, 0.52, 0.34]} rotation={[0.04, -0.18, 0.04]}>
-          <meshPhysicalMaterial color="#07224d" metalness={0.76} roughness={0.16} clearcoat={1} />
+          <Alloy dark color="#24344a"/>
         </RoundedSlab>
         <mesh position={[0.3, 0.52, 0.39]}>
           <sphereGeometry args={[0.075, 16, 16]} />
-          <meshStandardMaterial color="#5eead4" emissive="#2dd4bf" emissiveIntensity={1.8} />
+          <meshStandardMaterial color="#5eead4" emissive="#2dd4bf" emissiveIntensity={.32} />
         </mesh>
+        <group position={[.58,.52,.34]} rotation={[.04,-.18,.04]}>
+          <Inlay at={[.1,.055,.04]} size={[.5,.046]}/>
+          <Inlay at={[.026,-.057,.04]} size={[.352,.04]} color={secondary}/>
+        </group>
+        <group position={[-.56,-.58,.425]} rotation={[-.04,.18,-.04]}>
+          <Waveform color="#e8ffff" width={.72} height={.235}/>
+        </group>
         {/* Floating metric pill bottom-left */}
         <RoundedSlab args={[0.88, 0.32, 0.06]} radius={0.1} position={[-0.56, -0.58, 0.38]} rotation={[-0.04, 0.18, -0.04]}>
           <meshPhysicalMaterial color={accent} emissive={accent} emissiveIntensity={0.38} metalness={0.42} roughness={0.12} clearcoat={1} />
         </RoundedSlab>
       </group>
-      <OrbitTrack radius={1.7} tube={0.016} color={secondary} rotation={[1.3, 0.34, 0]} boostRef={boostRef} />
-      <MicroParticles color={secondary} radius={2.2} count={38} />
     </group>
   );
 }
@@ -131,17 +150,18 @@ function AIScene({ accent, secondary, boostRef }: SceneRigProps) {
 
   return (
     <group>
-      <SoftHalo color={secondary} size={3.1} opacity={0.42} />
+      <SoftHalo color={secondary} size={3.1} opacity={.07} />
       <group ref={ref}>
         <mesh>
           <icosahedronGeometry args={[0.58, 1]} />
-          <meshPhysicalMaterial color="#ffffff" emissive={accent} emissiveIntensity={1.4} metalness={0.82} roughness={0.08} clearcoat={1} />
+          <meshPhysicalMaterial color="#ffffff" emissive={accent} emissiveIntensity={.32} metalness={0.82} roughness={0.08} clearcoat={1} />
         </mesh>
         <mesh>
           <icosahedronGeometry args={[0.7, 1]} />
           <meshBasicMaterial color={secondary} wireframe transparent opacity={0.5} />
         </mesh>
         <FresnelGlow radius={0.82} color={secondary} intensity={1.25} power={2.2} />
+        <Trace points={[pts[0],pts[2],pts[1],pts[5],pts[3],pts[4]]} loop color="#247ac4" width={.014}/>
         {pts.map((p, i) => (
           <group key={i}>
             <EnergyPulseArc
@@ -167,15 +187,12 @@ function AIScene({ accent, secondary, boostRef }: SceneRigProps) {
           </group>
         ))}
       </group>
-      <OrbitTrack radius={1.72} tube={0.017} color={secondary} rotation={[1.25, 0.35, 0]} boostRef={boostRef} />
-      <OrbitTrack radius={1.96} tube={0.012} color="#5eead4" rotation={[1.1, -0.5, 0.2]} speed={-0.28} boostRef={boostRef} opacity={0.68} />
-      <MicroParticles color={secondary} radius={2.3} count={48} />
     </group>
   );
 }
 
 /* 4. Cloud Solutions — Glossy sculpted cloud hovering over machined server blades */
-function CloudScene({ accent, secondary, boostRef }: SceneRigProps) {
+function CloudScene({ secondary, boostRef }: SceneRigProps) {
   const cloudRef = useRef<THREE.Group>(null);
   useFrame(state => {
     if (cloudRef.current) {
@@ -186,7 +203,7 @@ function CloudScene({ accent, secondary, boostRef }: SceneRigProps) {
 
   return (
     <group>
-      <SoftHalo color={secondary} size={2.9} position={[0, 0.6, -0.25]} opacity={0.36} />
+      <SoftHalo color={secondary} size={2.9} position={[0, 0.6, -0.25]} opacity={.07} />
       <group ref={cloudRef} position={[0, 0.68, 0]}>
         {[
           [0, 0.14, 0, 0.58],
@@ -204,13 +221,18 @@ function CloudScene({ accent, secondary, boostRef }: SceneRigProps) {
 
       {/* Stacked machined server blades with glowing LED rails */}
       {[-0.4, -0.78, -1.16].map((y, i) => (
-        <group key={i} position={[0, y, 0]}>
+        <group key={i} position={[0, y, 0]} rotation={[0,-.31,0]}>
           <RoundedSlab args={[1.76, 0.26, 1.16]} radius={0.055}>
-            <meshPhysicalMaterial color="#071f42" metalness={0.82} roughness={0.18} clearcoat={1} />
+            <Alloy dark color="#24344a"/>
           </RoundedSlab>
           <RoundedSlab args={[0.42, 0.045, 0.03]} radius={0.015} position={[-0.5, 0, 0.59]}>
-            <meshStandardMaterial color={secondary} emissive={secondary} emissiveIntensity={1.6} />
+            <meshStandardMaterial color={secondary} emissive={secondary} emissiveIntensity={.32} />
           </RoundedSlab>
+          {[-.14,-.04,.06,.16,.26].map(x=><Inlay key={x} at={[x,0,.58]} size={[.044,.124]} color="#547ca7"/>)}
+          {[-.79,.79].map(x=><group key={x} position={[x,0,.584]}>
+            <mesh rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.038,.038,.013,24]}/><meshStandardMaterial color="#99a4af" metalness={.8}/></mesh>
+            <mesh position={[0,0,.009]} rotation={[0,0,.45]}><boxGeometry args={[.046,.008,.003]}/><meshBasicMaterial color="#191a1c"/></mesh>
+          </group>)}
           <mesh position={[0.56, 0, 0.59]}>
             <sphereGeometry args={[0.048, 12, 12]} />
             <meshStandardMaterial color="#ffffff" emissive="#5eead4" emissiveIntensity={2.0} />
@@ -219,8 +241,6 @@ function CloudScene({ accent, secondary, boostRef }: SceneRigProps) {
       ))}
       <EnergyPulseArc start={[-0.58, -0.26, 0.25]} end={[-0.25, 0.42, 0.1]} midOffset={0.25} color={secondary} speed={0.55} boostRef={boostRef} />
       <EnergyPulseArc start={[0.58, -0.26, -0.15]} end={[0.25, 0.42, -0.05]} midOffset={0.25} color="#5eead4" speed={0.62} phase={0.5} boostRef={boostRef} />
-      <OrbitTrack radius={1.7} tube={0.015} color={accent} rotation={[Math.PI / 2, 0, 0]} boostRef={boostRef} opacity={0.68} />
-      <MicroParticles color={secondary} radius={2.2} count={38} />
     </group>
   );
 }
@@ -238,13 +258,14 @@ function ERPScene({ accent, secondary, boostRef }: SceneRigProps) {
     [0.66, 0.0, 0.66, "#0d9488"],
   ];
   return (
-    <group position={[0, -0.12, 0]}>
+    <group position={[0, .08, 0]} rotation={[.29,0,0]}>
+      <group position={[0,-.79,0]} rotation={[-Math.PI/2,0,0]}><Dial radius={1.04}/></group>
       <CircuitPedestal y={-1.08} size={2.15} accent={accent} dark />
-      <SoftHalo color={secondary} size={2.4} position={[0, 0.35, 0]} opacity={0.35} />
+      <SoftHalo color={secondary} size={2.4} position={[0, 0.35, 0]} opacity={.07} />
       <group ref={ref}>
         <mesh position={[0, 0.38, 0]}>
           <octahedronGeometry args={[0.42, 0]} />
-          <meshPhysicalMaterial color="#ffffff" emissive={secondary} emissiveIntensity={1.55} metalness={0.8} roughness={0.08} />
+          <meshPhysicalMaterial color="#ffffff" emissive={secondary} emissiveIntensity={.32} metalness={0.8} roughness={0.08} />
         </mesh>
         <FresnelGlow radius={0.55} color={secondary} intensity={1.1} power={2.4} />
         {quads.map(([x, y, z, color], i) => (
@@ -252,12 +273,13 @@ function ERPScene({ accent, secondary, boostRef }: SceneRigProps) {
             <RoundedSlab args={[0.68, 0.68 + (i % 2) * 0.22, 0.68]} radius={0.11} position={[x, y, z]}>
               <meshPhysicalMaterial color={color} metalness={0.62} roughness={0.16} clearcoat={1} />
             </RoundedSlab>
+            <RoundedSlab args={[.69,.055,.69]} radius={.026} position={[x,y-.1,z]}>
+              <meshBasicMaterial color="#7cffff"/>
+            </RoundedSlab>
             <EnergyPulseArc start={[x, y + 0.15, z]} end={[0, 0.38, 0]} midOffset={0.28} color="#5eead4" speed={0.45} phase={i * 0.25} boostRef={boostRef} />
           </group>
         ))}
       </group>
-      <OrbitTrack radius={1.76} tube={0.017} color={secondary} rotation={[1.38, 0.2, 0]} boostRef={boostRef} />
-      <MicroParticles color={secondary} radius={2.25} count={40} />
     </group>
   );
 }
@@ -270,7 +292,7 @@ function CRMScene({ accent, secondary, boostRef }: SceneRigProps) {
   });
   return (
     <group>
-      <SoftHalo color={secondary} size={2.7} opacity={0.34} />
+      <SoftHalo color={secondary} size={2.7} opacity={.07} />
       <group ref={ref}>
         {[
           { y: 0.72, rTop: 1.32, rBot: 0.98, h: 0.38, color: secondary, opacity: 0.52 },
@@ -291,17 +313,11 @@ function CRMScene({ accent, secondary, boostRef }: SceneRigProps) {
         ))}
         <mesh position={[0, -0.84, 0]}>
           <sphereGeometry args={[0.26, 28, 28]} />
-          <meshStandardMaterial color="#ffffff" emissive="#2dd4bf" emissiveIntensity={1.65} />
+          <meshStandardMaterial color="#ffffff" emissive="#2dd4bf" emissiveIntensity={.32} />
         </mesh>
-        {[-0.65, 0, 0.65].map((x, i) => (
-          <mesh key={i} position={[x, 1.24 + (i === 1 ? 0.14 : 0), i === 1 ? 0.35 : -0.18]}>
-            <sphereGeometry args={[0.16, 22, 22]} />
-            <meshPhysicalMaterial color="#f2fbff" metalness={0.38} clearcoat={1} roughness={0.1} />
-          </mesh>
-        ))}
+        {[0,.25,.5,.75].map(phase=><Conversion key={phase} phase={phase}/>)}
+        <group position={[0,-1.17,0]} rotation={[-Math.PI/2,0,0]}><Dial radius={.62} color={accent}/></group>
       </group>
-      <OrbitTrack radius={1.72} tube={0.017} color={secondary} rotation={[1.38, -0.22, 0]} boostRef={boostRef} />
-      <MicroParticles color={secondary} radius={2.2} count={40} />
     </group>
   );
 }
@@ -314,10 +330,10 @@ function CommerceScene({ accent, secondary, boostRef }: SceneRigProps) {
   });
   return (
     <group>
-      <SoftHalo color={secondary} size={2.7} opacity={0.32} />
+      <SoftHalo color={secondary} size={2.7} opacity={.07} />
       <group ref={ref} position={[0, -0.14, 0]}>
         <RoundedSlab args={[1.44, 1.58, 0.74]} radius={0.14}>
-          <meshPhysicalMaterial color="#07224d" metalness={0.76} roughness={0.18} clearcoat={1} />
+          <Alloy dark color="#24344a"/>
         </RoundedSlab>
         <mesh position={[0, 0.79, 0]}>
           <torusGeometry args={[0.42, 0.08, 20, 48, Math.PI]} />
@@ -326,13 +342,19 @@ function CommerceScene({ accent, secondary, boostRef }: SceneRigProps) {
         <RoundedSlab args={[0.98, 0.6, 0.07]} radius={0.08} position={[0.7, -0.16, 0.56]} rotation={[0.06, -0.22, 0.08]}>
           <meshPhysicalMaterial color={accent} emissive={accent} emissiveIntensity={0.28} metalness={0.48} roughness={0.12} clearcoat={1} />
         </RoundedSlab>
+        <Trace points={[[-.42,.08,.405],[-.21,-.14,.405],[.2,.32,.405]]} width={.062} color="#72ffee"/>
+        <group position={[.7,-.16,.56]} rotation={[.06,-.22,.08]}>
+          <Inlay at={[-.27,.084,.043]} size={[.17,.125]} color="#ffd083"/>
+          {[-.3,-.1,.1,.3].map(x=><Inlay key={x} at={[x,-.13,.043]} size={[.135,.03]}/>)}
+          {[.25,.334].map((x,i)=><mesh key={x} position={[x,.116,.044+i*.004]}>
+            <circleGeometry args={[.062,18]}/><meshBasicMaterial color={i?"#75ffee":"#164179"}/>
+          </mesh>)}
+        </group>
         <mesh position={[-0.56, 0.54, 0.54]} rotation={[0.1, 0.2, -0.1]}>
           <octahedronGeometry args={[0.24, 0]} />
-          <meshPhysicalMaterial color="#ffffff" emissive="#2dd4bf" emissiveIntensity={1.5} metalness={0.7} roughness={0.08} />
+          <meshPhysicalMaterial color="#ffffff" emissive="#2dd4bf" emissiveIntensity={.32} metalness={0.7} roughness={0.08} />
         </mesh>
       </group>
-      <OrbitTrack radius={1.72} tube={0.016} color={secondary} rotation={[1.3, 0.3, 0]} boostRef={boostRef} />
-      <MicroParticles color={secondary} radius={2.2} count={36} />
     </group>
   );
 }
@@ -346,32 +368,14 @@ function AnalyticsScene({ accent, secondary, boostRef }: SceneRigProps) {
   const heights = [0.64, 1.08, 0.88, 1.5, 1.92];
   return (
     <group position={[0, -0.26, 0]}>
-      <SoftHalo color={secondary} size={2.9} position={[0, 0.35, -0.3]} opacity={0.34} />
+      <SoftHalo color={secondary} size={2.9} position={[0, 0.35, -0.3]} opacity={.07} />
       <group ref={ref}>
         <RoundedSlab args={[2.42, 0.16, 1.3]} radius={0.06} position={[0, -0.78, 0]}>
-          <meshPhysicalMaterial color="#07224d" metalness={0.82} roughness={0.18} clearcoat={1} />
+          <Alloy dark color="#24344a"/>
         </RoundedSlab>
-        {heights.map((h, i) => (
-          <group key={i} position={[-0.8 + i * 0.4, 0, 0]}>
-            <RoundedSlab args={[0.26, h, 0.26]} radius={0.055} position={[0, -0.7 + h * 0.5, 0]}>
-              <meshPhysicalMaterial
-                color={i === 4 ? "#5eead4" : i % 2 ? secondary : accent}
-                emissive={i === 4 ? "#2dd4bf" : accent}
-                emissiveIntensity={0.35}
-                metalness={0.48}
-                roughness={0.12}
-                clearcoat={1}
-              />
-            </RoundedSlab>
-            <mesh position={[0, -0.7 + h + 0.18, 0]}>
-              <sphereGeometry args={[0.082, 18, 18]} />
-              <meshStandardMaterial color="#ffffff" emissive={i === 4 ? "#5eead4" : secondary} emissiveIntensity={1.8} />
-            </mesh>
-          </group>
-        ))}
+        {heights.map((h,i)=><Column key={i} height={h} index={i} color={i===4?"#17cdaf":i%2?secondary:accent}/>)}
+        <Inlay at={[0,-.775,.655]} size={[2.08,.032]} color="#59ffff"/>
       </group>
-      <OrbitTrack radius={1.8} tube={0.016} color={secondary} rotation={[1.38, 0.18, 0]} boostRef={boostRef} opacity={0.68} />
-      <MicroParticles color={secondary} radius={2.25} count={40} />
     </group>
   );
 }
@@ -388,7 +392,7 @@ function StrategyScene({ accent, secondary, boostRef }: SceneRigProps) {
   });
   return (
     <group position={[-0.1, -0.25, 0]}>
-      <SoftHalo color="#5eead4" size={2.2} position={[0.92, 1.05, -0.2]} opacity={0.4} />
+      <SoftHalo color="#5eead4" size={2.2} position={[0.92, 1.05, -0.2]} opacity={.07} />
       {[0, 1, 2, 3].map(i => (
         <RoundedSlab
           key={i}
@@ -404,12 +408,11 @@ function StrategyScene({ accent, secondary, boostRef }: SceneRigProps) {
           />
         </RoundedSlab>
       ))}
-      <mesh ref={starRef} position={[0.92, 1.08, -0.15]}>
+      {[-.95,-.33,.29].map((x,i)=><EnergyPulseArc key={x} start={[x,-.535+i*.51,.23-i*.1]} end={[x+.62,-.025+i*.51,.13-i*.1]} midOffset={.52} color="#1374cc" speed={.44} phase={i/3} boostRef={boostRef}/>)}
+      <mesh ref={starRef} position={[0.92, 1.42, -0.15]}>
         <octahedronGeometry args={[0.38, 0]} />
-        <meshPhysicalMaterial color="#ffffff" emissive="#5eead4" emissiveIntensity={1.65} metalness={0.85} roughness={0.08} />
+        <meshPhysicalMaterial color="#ffffff" emissive="#5eead4" emissiveIntensity={.32} metalness={0.85} roughness={0.08} />
       </mesh>
-      <OrbitTrack radius={1.74} tube={0.016} color={secondary} rotation={[1.3, -0.35, 0]} boostRef={boostRef} />
-      <MicroParticles color={secondary} radius={2.2} count={38} />
     </group>
   );
 }
@@ -426,11 +429,21 @@ function UXScene({ accent, secondary, boostRef }: SceneRigProps) {
   });
   return (
     <group>
-      <SoftHalo color={secondary} size={2.8} opacity={0.34} />
+      <SoftHalo color={secondary} size={2.8} opacity={.07} />
       <RoundedSlab args={[1.98, 1.4, 0.09]} radius={0.1} position={[-0.36, -0.05, -0.45]} rotation={[0.04, 0.24, -0.05]}>
         <meshPhysicalMaterial color={secondary} transparent opacity={0.38} clearcoat={1} roughness={0.08} metalness={0.22} />
       </RoundedSlab>
-      <mesh ref={knotRef} position={[0.1, 0.14, 0.28]}>
+      <group position={[-1.03,.26,.18]} rotation={[0,.27,.07]}>
+        <RoundedSlab args={[.7,1.28,.12]} radius={.06}>
+          <meshPhysicalMaterial color="#0d2751" clearcoat={1}/>
+        </RoundedSlab>
+        {[.35,.15,-.05,-.25].map((y,i)=><group key={i} position={[0,y,.07]}>
+          <Inlay at={[0,0,0]} color="#518fbd" size={[.46,.031]}/>
+          <mesh position={[.162*Math.sin(i*2),0,.03]}><sphereGeometry args={[.064,12,12]}/><meshBasicMaterial color={i%2?"#5efae2":"#fff"}/></mesh>
+        </group>)}
+        <Inlay at={[0,-.45,.07]} size={[.46,.08]} color={accent}/>
+      </group>
+      <mesh ref={knotRef} position={[.32,.13,.28]}>
         <torusKnotGeometry args={[0.52, 0.17, 128, 24]} />
         <meshPhysicalMaterial color={accent} metalness={0.78} roughness={0.1} clearcoat={1} clearcoatRoughness={0.04} />
       </mesh>
@@ -440,72 +453,32 @@ function UXScene({ accent, secondary, boostRef }: SceneRigProps) {
           <meshPhysicalMaterial color={color} metalness={0.4} clearcoat={1} roughness={0.1} />
         </mesh>
       ))}
-      <MicroParticles color={secondary} radius={2.2} count={36} />
     </group>
   );
 }
 
-/* 11. Digital Marketing — Titanium broadcast horn & pulsing concentric waves */
-function MarketingScene({ accent, secondary, boostRef }: SceneRigProps) {
-  const grpRef = useRef<THREE.Group>(null);
-  useFrame(state => {
-    if (grpRef.current) grpRef.current.rotation.z = Math.sin(state.clock.elapsedTime * 1.1) * 0.08 + 0.32;
-  });
+/* 11. Digital Marketing - broadcast horn and sound waves */
+function MarketingScene({ secondary }: SceneRigProps) {
   return (
     <group>
-      <SoftHalo color={secondary} size={2.8} position={[0.45, 0.2, -0.2]} opacity={0.35} />
-      <group ref={grpRef} position={[-0.32, 0, 0]} rotation={[0, -0.25, 0.32]}>
-        <mesh rotation={[0, 0, -Math.PI / 2]}>
-          <coneGeometry args={[0.78, 1.5, 48]} />
-          <meshPhysicalMaterial color="#07224d" metalness={0.82} roughness={0.16} clearcoat={1} />
-        </mesh>
-        <mesh position={[0.92, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-          <torusGeometry args={[0.54, 0.042, 18, 56]} />
-          <meshStandardMaterial color={secondary} emissive={secondary} emissiveIntensity={1.6} />
-        </mesh>
-        <mesh position={[1.36, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-          <torusGeometry args={[0.88, 0.03, 18, 64]} />
-          <meshStandardMaterial color="#5eead4" emissive="#2dd4bf" emissiveIntensity={1.3} transparent opacity={0.78} />
-        </mesh>
-      </group>
-      <OrbitTrack radius={1.74} tube={0.015} color={accent} rotation={[1.3, 0.25, 0]} boostRef={boostRef} opacity={0.62} />
-      <MicroParticles color={secondary} radius={2.2} count={38} />
+      <SoftHalo color={secondary} size={2.85} opacity={.07}/>
+      <Broadcast/>
     </group>
   );
 }
 
-/* 12. Graphic Design — Sculptural liquid-chrome torus knot & prism totem */
-function GraphicsScene({ accent, secondary, boostRef }: SceneRigProps) {
-  const ref = useRef<THREE.Group>(null);
-  useFrame((_, delta) => {
-    if (ref.current) ref.current.rotation.y += Math.min(delta, 0.05) * (0.38 + boostRef.current * 2.2);
-  });
+/* 12. Graphic Design - vector pen and folding swatch deck */
+function GraphicsScene({ secondary }: SceneRigProps) {
   return (
-    <group ref={ref}>
-      <SoftHalo color={secondary} size={2.9} opacity={0.34} />
-      <mesh position={[0, 0.35, 0]} rotation={[0.4, 0.3, 0]}>
-        <torusKnotGeometry args={[0.64, 0.2, 128, 24]} />
-        <meshPhysicalMaterial color={accent} metalness={0.82} roughness={0.1} clearcoat={1} clearcoatRoughness={0.04} />
-      </mesh>
-      <mesh position={[-0.96, -0.62, 0.36]}>
-        <octahedronGeometry args={[0.38, 0]} />
-        <meshPhysicalMaterial color="#07224d" metalness={0.84} roughness={0.14} clearcoat={1} />
-      </mesh>
-      <mesh position={[0.98, -0.56, -0.2]}>
-        <dodecahedronGeometry args={[0.35, 0]} />
-        <meshPhysicalMaterial color="#5eead4" metalness={0.5} roughness={0.12} clearcoat={1} />
-      </mesh>
-      <mesh position={[0, -0.96, 0.65]}>
-        <sphereGeometry args={[0.25, 28, 28]} />
-        <meshPhysicalMaterial color={secondary} metalness={0.35} clearcoat={1} roughness={0.08} />
-      </mesh>
-      <MicroParticles color={secondary} radius={2.2} count={36} />
+    <group>
+      <SoftHalo color={secondary} size={2.85} opacity={.07}/>
+      <PenTool/>
     </group>
   );
 }
 
-/* 13. Cybersecurity — Extruded titanium shield & glowing glass vault lock */
-function SecurityScene({ accent, secondary, boostRef }: SceneRigProps) {
+/* 13. Cybersecurity — Extruded titanium shield & biometric scan */
+function SecurityScene({ boostRef }: SceneRigProps) {
   const ref = useRef<THREE.Group>(null);
   const shieldGeo = useMemo(() => {
     const s = new THREE.Shape();
@@ -527,86 +500,58 @@ function SecurityScene({ accent, secondary, boostRef }: SceneRigProps) {
   });
   return (
     <group>
-      <SoftHalo color="#5eead4" size={2.8} opacity={0.36} />
+      <SoftHalo color="#5eead4" size={2.8} opacity={.07} />
       <group ref={ref}>
         <mesh geometry={shieldGeo}>
-          <meshPhysicalMaterial color="#07224d" metalness={0.82} roughness={0.16} clearcoat={1} />
+          <Alloy dark color="#24344a"/>
         </mesh>
-        <RoundedSlab args={[0.78, 0.64, 0.24]} radius={0.11} position={[0, -0.14, 0.34]}>
-          <meshPhysicalMaterial color={secondary} metalness={0.42} roughness={0.1} clearcoat={1} transparent opacity={0.92} />
-        </RoundedSlab>
-        <mesh position={[0, 0.24, 0.34]}>
-          <torusGeometry args={[0.24, 0.066, 20, 48, Math.PI]} />
-          <meshPhysicalMaterial color="#f0faff" metalness={0.95} roughness={0.12} clearcoat={1} />
+        <mesh geometry={shieldGeo} scale={[.94,.94,1]} position={[0,0,.013]}>
+          <meshPhysicalMaterial color="#104783" metalness={.48} roughness={.29} clearcoat={1}/>
         </mesh>
-        <mesh position={[0, -0.14, 0.49]}>
-          <sphereGeometry args={[0.095, 18, 18]} />
-          <meshStandardMaterial color="#ffffff" emissive="#5eead4" emissiveIntensity={2.0} />
-        </mesh>
+        <Fingerprint/>
       </group>
-      <OrbitTrack radius={1.7} tube={0.017} color={secondary} rotation={[1.28, 0.3, 0]} boostRef={boostRef} />
-      <OrbitTrack radius={1.96} tube={0.012} color={accent} rotation={[1.1, -0.45, 0.15]} speed={-0.3} boostRef={boostRef} opacity={0.68} />
-      <MicroParticles color={secondary} radius={2.25} count={40} />
     </group>
   );
 }
 
-/* 14. Software Licensing — Machined hexagonal token badge & glowing crystal core */
-function LicenseScene({ accent, secondary, boostRef }: SceneRigProps) {
+/* 14. Software Licensing — Machined hexagonal token badge & raised key */
+function LicenseScene({ secondary, boostRef }: SceneRigProps) {
   const ref = useRef<THREE.Group>(null);
-  useFrame((_, delta) => {
-    if (ref.current) ref.current.rotation.y += Math.min(delta, 0.05) * (0.45 + boostRef.current * 2.4);
+  useFrame(({ clock }) => {
+    if (ref.current) ref.current.rotation.y = -.21 + Math.sin(clock.elapsedTime * .77) * .32 + boostRef.current * .8;
   });
   return (
     <group>
-      <SoftHalo color={secondary} size={2.7} opacity={0.34} />
+      <SoftHalo color={secondary} size={2.7} opacity={.07} />
       <group ref={ref}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[1.08, 1.08, 0.24, 6]} />
-          <meshPhysicalMaterial color="#07224d" metalness={0.82} roughness={0.16} clearcoat={1} />
+          <Alloy dark color="#24344a"/>
         </mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.14]}>
           <cylinderGeometry args={[0.74, 0.74, 0.09, 6]} />
           <meshPhysicalMaterial color={secondary} metalness={0.55} roughness={0.12} clearcoat={1} />
         </mesh>
-        <mesh position={[0, 0, 0.26]}>
-          <octahedronGeometry args={[0.3, 0]} />
-          <meshPhysicalMaterial color="#ffffff" emissive="#5eead4" emissiveIntensity={1.65} metalness={0.8} roughness={0.08} />
-        </mesh>
+        <group position={[0,0,.235]} rotation={[0,0,.74]}>
+          <Dial radius={.81}/>
+          <mesh position={[.25,0,0]}>
+            <torusGeometry args={[.21,.07,12,36]}/>
+            <meshPhysicalMaterial color="#ffffff" metalness={.47} roughness={.22}/>
+          </mesh>
+          <Trace width={.063} color="#efffff" points={[[.06,0,0],[-.49,0,0]]}/>
+          {[-.27,-.44].map(x=><Trace key={x} width={.055} color="#efffff" points={[[x,0,0],[x,-.16,0]]}/>)}
+        </group>
       </group>
-      <OrbitTrack radius={1.66} tube={0.017} color={accent} rotation={[1.3, 0.28, 0]} boostRef={boostRef} />
-      <MicroParticles color={secondary} radius={2.2} count={36} />
     </group>
   );
 }
 
-/* 15. Managed IT & Support — Interlocking brushed-titanium precision rings */
-function SupportScene({ accent, secondary, boostRef }: SceneRigProps) {
-  const outerRef = useRef<THREE.Mesh>(null);
-  const innerRef = useRef<THREE.Mesh>(null);
-  useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05);
-    const mult = 1 + boostRef.current * 2.4;
-    if (outerRef.current) outerRef.current.rotation.z += dt * 0.42 * mult;
-    if (innerRef.current) innerRef.current.rotation.z -= dt * 0.65 * mult;
-  });
+/* 15. Managed services - headset with a live waveform */
+function SupportScene({ secondary }: SceneRigProps) {
   return (
     <group>
-      <SoftHalo color="#5eead4" size={2.6} opacity={0.34} />
-      <mesh ref={outerRef}>
-        <torusGeometry args={[1.15, 0.16, 20, 12]} />
-        <meshPhysicalMaterial color="#07224d" metalness={0.84} roughness={0.16} clearcoat={1} />
-      </mesh>
-      <mesh ref={innerRef} rotation={[0, 0, 0.25]}>
-        <torusGeometry args={[0.72, 0.11, 20, 8]} />
-        <meshPhysicalMaterial color={accent} metalness={0.68} roughness={0.12} clearcoat={1} />
-      </mesh>
-      <mesh>
-        <sphereGeometry args={[0.34, 28, 28]} />
-        <meshStandardMaterial color="#ffffff" emissive="#2dd4bf" emissiveIntensity={1.7} />
-      </mesh>
-      <OrbitTrack radius={1.7} tube={0.016} color={secondary} rotation={[1.28, 0.35, 0]} boostRef={boostRef} />
-      <MicroParticles color={secondary} radius={2.2} count={38} />
+      <SoftHalo color={secondary} size={2.85} opacity={.07}/>
+      <Headset/>
     </group>
   );
 }

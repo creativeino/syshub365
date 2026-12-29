@@ -3,20 +3,11 @@
 import dynamic from "next/dynamic";
 import type { SceneName } from "./scenes/CoreScenes";
 
-function IllustrationFallback({ className = "" }: { className?: string }) {
-  return (
-    <div
-      aria-hidden="true"
-      className={`relative flex aspect-[6/5] w-full max-w-[520px] items-center justify-center justify-self-center ${className}`}
-    >
-      <div className="h-32 w-32 animate-pulse rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.38)_0%,rgba(21,149,211,0.12)_55%,transparent_75%)]" />
-    </div>
-  );
-}
+import StagePlaceholder from "./StagePlaceholder";
 
 const LazyIllustration3D = dynamic(() => import("./Illustration3DInner"), {
   ssr: false,
-  loading: () => <IllustrationFallback />,
+  loading: () => <StagePlaceholder loading />,
 });
 
 /**
@@ -25,12 +16,14 @@ const LazyIllustration3D = dynamic(() => import("./Illustration3DInner"), {
 export default function Illustration3D({
   scene,
   category,
+  cover,
   serviceSlug,
   className,
   label,
 }: {
   scene: SceneName;
   category?: string;
+  cover?: string;
   serviceSlug?: string;
   className?: string;
   label?: string;
@@ -39,6 +32,7 @@ export default function Illustration3D({
     <LazyIllustration3D
       scene={scene}
       category={category}
+      cover={cover}
       serviceSlug={serviceSlug}
       className={className}
       label={label}

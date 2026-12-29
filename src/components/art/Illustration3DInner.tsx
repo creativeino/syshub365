@@ -26,12 +26,14 @@ const CATEGORY_THEME: Record<string, { accent: string; secondary: string }> = {
 export default function Illustration3DInner({
   scene,
   category,
+  cover,
   serviceSlug,
   className,
   label,
 }: {
   scene: SceneName;
   category?: string;
+  cover?: string;
   serviceSlug?: string;
   className?: string;
   label?: string;
@@ -50,7 +52,7 @@ export default function Illustration3DInner({
         serviceSlug ? (
           <ServiceSceneRouter slug={serviceSlug} {...rig} />
         ) : (
-          <SceneRouter name={scene} category={category} {...rig} />
+          <SceneRouter name={scene} category={category} cover={cover} {...rig} />
         )
       }
     </Scene3D>
